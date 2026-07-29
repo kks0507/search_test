@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noai, noimageai">
+<meta name="description" content="KS X ISO/IEC 25023 기능 정확성 기준 BIBLO Search Engine 소프트웨어 시험기준·규격서(시험 의뢰용 초안 v0.1)">
+<title>BIBLO Search Engine 소프트웨어 시험기준·규격서</title>
+<style>
+  :root{
+    --bg:#f5f7f8; --surface:#ffffff; --surface-2:#eef2f4; --panel:#fbfcfd;
+    --ink:#16202a; --ink-2:#33414f; --muted:#5d6b78; --faint:#8794a1;
+    --line:#d7dee3; --line-2:#e6ebef;
+    --accent:#0e6b7a; --accent-strong:#0a505c; --accent-tint:#e2eff1; --accent-ink:#0b5765;
+    --gold:#8a6410; --gold-tint:#f6efdd;
+    --diagram-bg:#fbfcfd; --diagram-line:#d7dee3;
+    --shadow:0 1px 2px rgba(20,40,50,.04),0 8px 28px -18px rgba(20,40,50,.18);
+    --radius:10px;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","맑은 고딕","Noto Sans KR",Segoe UI,Roboto,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,"D2Coding",monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0e141b; --surface:#161e27; --surface-2:#1b242e; --panel:#141b23;
+      --ink:#e8edf2; --ink-2:#c2ccd6; --muted:#95a2af; --faint:#6d7b88;
+      --line:#2a3540; --line-2:#232d37;
+      --accent:#40b8cc; --accent-strong:#6ad0e0; --accent-tint:#12303a; --accent-ink:#8fdcea;
+      --gold:#d3a94b; --gold-tint:#2a2312;
+      --diagram-bg:#f4f6f7; --diagram-line:#cfd7dd;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -18px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#f5f7f8; --surface:#ffffff; --surface-2:#eef2f4; --panel:#fbfcfd;
+    --ink:#16202a; --ink-2:#33414f; --muted:#5d6b78; --faint:#8794a1;
+    --line:#d7dee3; --line-2:#e6ebef;
+    --accent:#0e6b7a; --accent-strong:#0a505c; --accent-tint:#e2eff1; --accent-ink:#0b5765;
+    --gold:#8a6410; --gold-tint:#f6efdd; --diagram-bg:#fbfcfd; --diagram-line:#d7dee3;
+    --shadow:0 1px 2px rgba(20,40,50,.04),0 8px 28px -18px rgba(20,40,50,.18);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0e141b; --surface:#161e27; --surface-2:#1b242e; --panel:#141b23;
+    --ink:#e8edf2; --ink-2:#c2ccd6; --muted:#95a2af; --faint:#6d7b88;
+    --line:#2a3540; --line-2:#232d37;
+    --accent:#40b8cc; --accent-strong:#6ad0e0; --accent-tint:#12303a; --accent-ink:#8fdcea;
+    --gold:#d3a94b; --gold-tint:#2a2312; --diagram-bg:#f4f6f7; --diagram-line:#cfd7dd;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -18px rgba(0,0,0,.6);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
+    font-size:16px; line-height:1.72; -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--accent-tint); color:var(--accent-ink)}
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:2.5px solid var(--accent); outline-offset:2px; border-radius:3px}
+
+  .wrap{max-width:1580px; margin:0 auto; padding:0 clamp(18px,4vw,40px)}
+
+  /* ---------- Cover ---------- */
+  .cover{padding:clamp(44px,7vw,84px) 0 clamp(30px,4vw,44px); border-bottom:1px solid var(--line)}
+  .eyebrow{
+    font-family:var(--mono); font-size:.74rem; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent-ink); font-weight:600; display:flex; gap:.7em; align-items:center; flex-wrap:wrap;
+  }
+  .eyebrow::before{content:""; width:26px; height:2px; background:var(--accent); display:inline-block}
+  .cover h1{
+    font-size:clamp(1.85rem,1.2rem+2.4vw,2.75rem); line-height:1.16; margin:.5em 0 .35em;
+    font-weight:800; letter-spacing:-.015em; text-wrap:balance; color:var(--ink);
+  }
+  .lede{font-size:clamp(1rem,.96rem+.3vw,1.12rem); color:var(--ink-2); max-width:62ch; margin:.2em 0 0}
+  .meta-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px;
+    margin-top:clamp(26px,4vw,38px); background:var(--line); border:1px solid var(--line);
+    border-radius:var(--radius); overflow:hidden;
+  }
+  .meta-grid div{background:var(--surface); padding:14px 16px}
+  .meta-grid dt{font-family:var(--mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 4px}
+  .meta-grid dd{margin:0; font-weight:650; font-size:.98rem; color:var(--ink)}
+  .meta-grid dd.mono{font-family:var(--mono); font-weight:600; font-size:.9rem}
+
+  /* ---------- Layout ---------- */
+  .shell{display:grid; grid-template-columns:236px minmax(0,1fr); gap:clamp(28px,4vw,60px); padding:clamp(28px,4vw,48px) 0 80px}
+  .toc{position:sticky; top:20px; align-self:start; max-height:calc(100vh - 40px); overflow:auto; font-size:.86rem}
+  .toc .toc-h{font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); padding:0 0 10px; margin-bottom:8px; border-bottom:1px solid var(--line)}
+  .toc ol{list-style:none; margin:0; padding:0}
+  .toc a{display:block; padding:5px 10px; color:var(--ink-2); border-radius:6px; border-left:2px solid transparent}
+  .toc a:hover{background:var(--surface-2); text-decoration:none; color:var(--ink)}
+  .toc a.top{font-weight:650; color:var(--ink)}
+  .toc a.top .n{font-family:var(--mono); color:var(--accent); font-weight:700; margin-right:.5em}
+  .toc .sub{padding-left:8px; margin:2px 0 8px}
+  .toc .sub a{font-size:.8rem; color:var(--muted); padding:3px 10px}
+  .toc .sub a .n{font-family:var(--mono); color:var(--accent-ink); margin-right:.4em; font-size:.9em}
+
+  main{min-width:0}
+
+  section{scroll-margin-top:20px; margin-bottom:clamp(38px,5vw,60px)}
+  .sec-head{display:flex; align-items:baseline; gap:.7em; margin:0 0 .2em; padding-bottom:.55em; border-bottom:2px solid var(--ink)}
+  .sec-head .num{font-family:var(--mono); font-size:1.1rem; font-weight:700; color:var(--accent); flex:none}
+  .sec-head h2{font-size:clamp(1.35rem,1.1rem+1vw,1.7rem); margin:0; font-weight:750; letter-spacing:-.01em; text-wrap:balance}
+  .sec-intro{color:var(--ink-2); margin:1.1em 0}
+
+  h3{font-size:1.12rem; font-weight:700; margin:2em 0 .7em; letter-spacing:-.005em; color:var(--ink); display:flex; align-items:baseline; gap:.55em}
+  h3 .tag{font-family:var(--mono); font-size:.72rem; font-weight:600; color:var(--accent-ink); background:var(--accent-tint); padding:.18em .6em; border-radius:20px; letter-spacing:.03em; flex:none}
+  h4{font-size:.96rem; font-weight:700; margin:1.5em 0 .5em; color:var(--ink-2)}
+
+  p{margin:.85em 0}
+  strong{font-weight:700; color:var(--ink)}
+  code,.mono{font-family:var(--mono)}
+  p code,li code,td code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); padding:.1em .42em; border-radius:5px; color:var(--accent-ink); border:1px solid var(--line-2)}
+
+  /* lists */
+  ol.steps,ul.bullets{margin:1em 0; padding:0; list-style:none; counter-reset:step; display:flex; flex-direction:column; gap:.5em}
+  ol.steps>li{counter-increment:step; position:relative; padding-left:2.4em; color:var(--ink-2)}
+  ol.steps>li::before{
+    content:counter(step); position:absolute; left:0; top:.05em; width:1.6em; height:1.6em;
+    font-family:var(--mono); font-size:.74rem; font-weight:700; color:var(--accent-ink);
+    background:var(--accent-tint); border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);
+    border-radius:50%; display:grid; place-items:center;
+  }
+  ul.bullets>li{position:relative; padding-left:1.4em; color:var(--ink-2)}
+  ul.bullets>li::before{content:""; position:absolute; left:.2em; top:.72em; width:6px; height:6px; background:var(--accent); border-radius:1px; transform:rotate(45deg)}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,3vw,30px)}
+  @media (max-width:640px){.two-col{grid-template-columns:1fr}}
+  .sub-card h4{margin-top:0}
+
+  /* ---------- tables ---------- */
+  .tbl-wrap{overflow-x:auto; margin:1.1em 0; border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); background:var(--surface)}
+  table{border-collapse:collapse; width:100%; font-size:.9rem}
+  caption{caption-side:top; text-align:left; font-family:var(--mono); font-size:.72rem; letter-spacing:.05em; color:var(--muted); padding:12px 16px 0; text-transform:uppercase}
+  th,td{padding:11px 15px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line-2)}
+  thead th{
+    background:var(--accent-tint); color:var(--accent-ink); font-weight:700; font-size:.82rem;
+    letter-spacing:.01em; border-bottom:1px solid color-mix(in srgb,var(--accent) 30%,transparent); white-space:nowrap;
+    position:sticky; top:0;
+  }
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:color-mix(in srgb,var(--accent-tint) 45%,transparent)}
+  td.num,th.num{text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap}
+  th[scope="row"],td.rowh{font-weight:650; color:var(--ink); white-space:nowrap; background:var(--panel)}
+  .group-cell{font-weight:700; color:var(--accent-ink); background:var(--panel); white-space:nowrap; border-right:1px solid var(--line-2); font-size:.82rem}
+  td.mono-cell{font-family:var(--mono); font-size:.84rem}
+  table.kv th[scope="row"]{width:30%; min-width:150px}
+
+  /* ---------- callouts ---------- */
+  .callout{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin:1.2em 0; box-shadow:var(--shadow)}
+  .callout .chip{display:inline-flex; align-items:center; gap:.5em; font-family:var(--mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; font-weight:700; color:var(--accent-ink); margin-bottom:.6em}
+  .callout .chip::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--accent)}
+  .formula{font-family:var(--mono); font-size:1.02rem; font-weight:600; color:var(--ink); background:var(--surface-2); border:1px dashed var(--line); border-radius:8px; padding:14px 18px; margin:.4em 0 .9em; overflow-x:auto}
+  .expect{background:var(--accent-tint); border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+  .expect .big{font-size:1.15rem; font-weight:750; color:var(--accent-ink); font-family:var(--mono)}
+  .note{background:var(--gold-tint); border:1px solid color-mix(in srgb,var(--gold) 35%,transparent); border-radius:8px; padding:12px 16px; margin:1em 0; font-size:.9rem; color:var(--ink-2)}
+  .note b{color:var(--gold)}
+
+  /* ---------- diagram ---------- */
+  figure{margin:1.4em 0}
+  .diagram{background:var(--diagram-bg); border:1px solid var(--diagram-line); border-radius:var(--radius); padding:20px; overflow-x:auto; box-shadow:var(--shadow)}
+  /* ---- BFRD 시험구성 인포그래픽 (순수 HTML/SVG · JS·외부의존 0) ---- */
+  .bfrd{min-width:900px; color:#0f172a}
+  .bfrd svg{display:block}
+  .c-idx{--c:#64748b;--bg:#f1f5f9;--bd:#cbd5e1}
+  .c-qry{--c:#3b82f6;--bg:#eff6ff;--bd:#bfdbfe}
+  .c-ret{--c:#6366f1;--bg:#eef2ff;--bd:#c7ccfa}
+  .c-rank{--c:#a855f7;--bg:#faf5ff;--bd:#e9d5ff}
+  .c-del{--c:#10b981;--bg:#ecfdf5;--bd:#a7f3d0}
+  .c-pc{--c:#f59e0b;--bg:#fffbeb;--bd:#fde68a}
+  .c-db{--c:#0ea5b7;--bg:#ecfeff;--bd:#a5eaf2}
+  .c-ai{--c:#8b5cf6;--bg:#f5f3ff;--bd:#ddd6fe}
+  .bfrd-steps{display:flex;align-items:flex-start;gap:2px;padding:2px 4px 20px}
+  .bfrd-step{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
+  .bfrd-badge{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;background:var(--c);box-shadow:0 4px 9px -3px color-mix(in srgb,var(--c) 55%,transparent)}
+  .bfrd-sqr{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:#fff;border:1.5px solid var(--bd);color:var(--c)}
+  .bfrd-sqr svg{width:24px;height:24px}
+  .bfrd-step b{font-size:12px;font-weight:750;line-height:1.25;color:#1e293b}
+  .bfrd-step small{font-size:10px;color:#94a0b0;line-height:1.2}
+  .bfrd-conn{color:#cbd5e1;align-self:flex-start;margin-top:22px}
+  .bfrd-conn svg{width:34px;height:12px}
+  .bfrd-flow,.bfrd-support{display:flex;align-items:stretch;gap:8px}
+  .bfrd-flow{padding:4px}
+  .bfrd-arw{align-self:center;color:#c0c9d6;flex:0 0 auto}
+  .bfrd-arw svg{width:20px;height:14px}
+  .bfrd-node{flex:0 0 122px;border-radius:15px;padding:13px 10px;background:var(--bg);border:1.5px solid var(--bd);display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;justify-content:center}
+  .bfrd-node .nico{width:38px;height:38px;border-radius:11px;background:var(--c);color:#fff;display:grid;place-items:center}
+  .bfrd-node .nico svg{width:21px;height:21px}
+  .bfrd-node .nt{font-weight:800;font-size:12.5px;color:#1e293b}
+  .bfrd-node .ns{font-size:10px;color:#8a93a3;line-height:1.35}
+  .bfrd-area{flex:1 1 0;border-radius:15px;padding:11px 11px 12px;background:var(--bg);border:1.5px solid var(--bd);display:flex;flex-direction:column;gap:8px;min-width:0}
+  .bfrd-area .ah{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12px;color:#1e293b}
+  .bfrd-area .ah .an{width:19px;height:19px;border-radius:6px;background:var(--c);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
+  .bfrd-area .ah .sub{font-weight:600;color:#94a0b0;font-size:10px}
+  .bfrd-chips{display:flex;flex-direction:column;gap:5px}
+  .bfrd-chips.row{flex-direction:row;flex-wrap:wrap}
+  .bfrd-chip{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:5px 8px;font-size:10.5px;line-height:1.25;color:#334155;white-space:nowrap}
+  .bfrd-chip .mid{font-family:var(--mono);font-weight:700;font-size:9.5px;color:var(--c);margin-right:5px}
+  .bfrd-support{padding:14px 4px 2px;margin-top:10px;border-top:1px dashed #d7dee7}
+  .bfrd-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 4px 0;font-size:10.5px;color:#8a93a3}
+  .bfrd-legend .k{display:inline-flex;align-items:center;gap:5px;margin-right:12px}
+  .bfrd-legend .sol{width:20px;border-top:2px solid #9aa4b3}
+  .bfrd-legend .dsh{width:20px;border-top:2px dashed #9aa4b3}
+  figcaption{font-family:var(--mono); font-size:.74rem; color:var(--muted); margin-top:.7em; letter-spacing:.03em}
+
+  /* ---------- checklist ---------- */
+  ul.check{list-style:none; margin:1em 0; padding:0; display:grid; gap:.55em}
+  ul.check li{position:relative; padding-left:2.1em; color:var(--ink-2)}
+  ul.check li::before{content:""; position:absolute; left:0; top:.18em; width:1.25em; height:1.25em; border:1.8px solid var(--accent); border-radius:5px; background:var(--surface)}
+
+  /* recommended queries */
+  .qlist{list-style:none; margin:1em 0; padding:0; display:grid; gap:0; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:var(--surface); box-shadow:var(--shadow)}
+  .qlist li{padding:11px 16px 11px 44px; position:relative; border-bottom:1px solid var(--line-2); color:var(--ink-2); font-size:.94rem}
+  .qlist li:last-child{border-bottom:none}
+  .qlist li::before{content:"❝"; position:absolute; left:16px; top:9px; color:var(--accent); font-size:1rem; font-family:Georgia,serif}
+  .qlist li:hover{background:var(--surface-2)}
+
+  footer{border-top:1px solid var(--line); padding:28px 0 60px; color:var(--muted); font-size:.84rem}
+  footer .fg{display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px}
+  footer .mono{font-family:var(--mono); font-size:.78rem}
+
+  .toggle{position:fixed; top:14px; right:14px; z-index:50; background:var(--surface); border:1px solid var(--line); color:var(--ink-2); font-family:var(--mono); font-size:.72rem; letter-spacing:.05em; padding:7px 12px; border-radius:20px; cursor:pointer; box-shadow:var(--shadow)}
+  .toggle:hover{color:var(--accent-ink); border-color:var(--accent)}
+
+  @media (max-width:1000px){
+    .shell{grid-template-columns:1fr; gap:0}
+    .toc{position:static; max-height:none; margin-bottom:26px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+  }
+
+  /* ---- 시험기관 공식 서식 표(구분|내용) + 내용 셀 클릭 복사 ---- */
+  .ofm{border-collapse:collapse; width:100%; font-size:.9rem; border:1.5px solid var(--ink-2); margin:.2em 0 0; background:var(--surface)}
+  .ofm thead th{border:1px solid var(--line); padding:9px 12px; background:var(--surface-2); color:var(--ink); font-weight:700; text-align:center}
+  .ofm thead th.gubun{width:150px}
+  .ofm th.gubun{width:150px; min-width:110px; background:var(--surface-2); border:1px solid var(--line); color:var(--ink); font-weight:700; text-align:center; vertical-align:middle; padding:11px 12px; white-space:nowrap}
+  .ofm td.content{border:1px solid var(--line); padding:11px 44px 11px 15px; vertical-align:top; position:relative; cursor:pointer; line-height:1.65; transition:background .12s}
+  .ofm td.content:hover{background:var(--accent-tint)}
+  .ofm td.content::after{content:"⧉ 복사"; position:absolute; top:8px; right:9px; font-size:.64rem; font-weight:600; color:var(--accent-ink); background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:1px 5px; opacity:0; transition:opacity .12s; pointer-events:none}
+  .ofm td.content:hover::after,.ofm td.content:focus-visible::after{opacity:.95}
+  .ofm td.content:focus-visible{outline:2px solid var(--accent); outline-offset:-2px}
+  .ofm-note{font-size:.83rem; color:var(--muted); margin:.5em 0 1.6em; padding:8px 12px; background:var(--gold-tint); border:1px solid color-mix(in srgb,var(--gold) 30%,transparent); border-radius:7px}
+  .copy-toast{position:fixed; left:50%; bottom:30px; transform:translateX(-50%) translateY(16px); background:var(--ink); color:var(--bg); padding:10px 20px; border-radius:24px; font-size:.86rem; font-weight:700; box-shadow:0 10px 30px -8px rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:200}
+  .copy-toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  @media print{
+    .toggle,.toc{display:none}
+    body{background:#fff; color:#000; font-size:11pt}
+    .shell{display:block; padding:0}
+    .tbl-wrap,.callout,.diagram,.qlist{box-shadow:none; break-inside:avoid}
+    tr,li{break-inside:avoid}
+    .sec-head{border-color:#000}
+    thead th{background:#eee!important; color:#000!important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    a{color:#000}
+  }
+</style>
+</head>
+<body>
+
+<button class="toggle" id="themeBtn" aria-label="라이트/다크 전환">◐ THEME</button>
+
+<header class="cover">
+  <div class="wrap">
+    <div class="eyebrow">소프트웨어 시험기준 · 규격서 &nbsp;·&nbsp; KS X ISO/IEC 25023</div>
+    <h1>BIBLO Search Engine 소프트웨어 시험기준·규격서</h1>
+    <p class="lede">본 문서는 <strong>BIBLO Search Engine</strong>의 소프트웨어 시험 의뢰를 위해 시험환경, 신청제품 정보, 구성요소 및 기능 정확성 시험방법을 정의한다. 시험기준은 KS X ISO/IEC 25023의 <strong>기능 정확성 측정</strong>을 적용한다.</p>
+    <dl class="meta-grid">
+      <div><dt>문서상태</dt><dd>시험 의뢰용 초안</dd></div>
+      <div><dt>문서버전</dt><dd class="mono">0.1</dd></div>
+      <div><dt>작성일</dt><dd class="mono">2026-07-28</dd></div>
+      <div><dt>적용표준</dt><dd class="mono">KS X ISO/IEC 25023:2016</dd></div>
+      <div><dt>근거문서</dt><dd class="mono">비블로-검색엔진-모듈-모델-연구보고서</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="wrap shell">
+  <!-- ===================== TOC ===================== -->
+  <nav class="toc" aria-label="목차">
+    <div class="toc-h">목차 · Contents</div>
+    <ol>
+      <li><a class="top" href="#s1"><span class="n">1</span>시험구성</a></li>
+      <li><a class="top" href="#s2"><span class="n">2</span>신청제품 소프트웨어 정보</a></li>
+      <li><a class="top" href="#s3"><span class="n">3</span>신청제품 구성</a></li>
+      <li><a class="top" href="#s4"><span class="n">4</span>시험항목 설계 기준</a></li>
+      <li><a class="top" href="#s5"><span class="n">5</span>시험항목별 상세 (서식)</a>
+        <ol class="sub">
+          <li><a href="#s5a"><span class="n">1</span>정확 도서 식별 검색</a></li>
+          <li><a href="#s5b"><span class="n">2</span>다축 지문 기반 자연어</a></li>
+          <li><a href="#s5c"><span class="n">3</span>중의어·오염 제어</a></li>
+          <li><a href="#s5d"><span class="n">4</span>관련도서·큐레이션</a></li>
+          <li><a href="#s5e"><span class="n">5</span>검색 응답시간</a></li>
+        </ol>
+      </li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- ===================== 0 ===================== -->
+    <!-- ===================== 1 ===================== -->
+    <section id="s1">
+      <div class="sec-head"><span class="num">§1</span><h2>시험구성</h2></div>
+
+      <h3>시험구성도</h3>
+      <figure>
+        <div class="diagram">
+          <div class="bfrd">
+
+            <!-- 상단: 5개 처리 단계 -->
+            <div class="bfrd-steps">
+              <div class="bfrd-step c-idx"><span class="bfrd-badge">1</span><span class="bfrd-sqr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.7"/><path d="M5 5.5v13c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7v-13"/><path d="M5 12c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7"/></svg></span><b>색인 준비</b><small>검색 전 오프라인</small></div>
+              <span class="bfrd-conn"><svg viewBox="0 0 34 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="4 4"/><path d="M25 2l6 4-6 4"/></svg></span>
+              <div class="bfrd-step c-qry"><span class="bfrd-badge">2</span><span class="bfrd-sqr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg></span><b>질의 해석</b><small>정규화·경로 결정</small></div>
+              <span class="bfrd-conn"><svg viewBox="0 0 34 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="4 4"/><path d="M25 2l6 4-6 4"/></svg></span>
+              <div class="bfrd-step c-ret"><span class="bfrd-badge">3</span><span class="bfrd-sqr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><b>후보 회수</b><small>정확·지문·의미·관련</small></div>
+              <span class="bfrd-conn"><svg viewBox="0 0 34 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="4 4"/><path d="M25 2l6 4-6 4"/></svg></span>
+              <div class="bfrd-step c-rank"><span class="bfrd-badge">4</span><span class="bfrd-sqr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><b>순위 결합·품질 제어</b><small>융합·오염 방어</small></div>
+              <span class="bfrd-conn"><svg viewBox="0 0 34 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="6" x2="26" y2="6" stroke-dasharray="4 4"/><path d="M25 2l6 4-6 4"/></svg></span>
+              <div class="bfrd-step c-del"><span class="bfrd-badge">5</span><span class="bfrd-sqr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8L18.5 7v14.5H6z"/><path d="M14 2.5V7h4.5"/><path d="M9 12.5h6M9 16h6"/></svg></span><b>결과 전달·운영</b><small>보강·표시·관측</small></div>
+            </div>
+
+            <!-- 메인 흐름: PC → 온라인 4영역 → 결과 → PC -->
+            <div class="bfrd-flow">
+              <div class="bfrd-node c-pc"><span class="nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span class="nt">시험용 PC</span><span class="ns">검색 질의 입력<br>결과 확인</span></div>
+              <span class="bfrd-arw"><svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="7" x2="13" y2="7"/><path d="M12 2.5l6 4.5-6 4.5"/></svg></span>
+              <div class="bfrd-area c-qry"><div class="ah"><span class="an">2</span>질의 해석</div><div class="bfrd-chips"><div class="bfrd-chip"><span class="mid">M05</span>검색어 정규화기</div><div class="bfrd-chip"><span class="mid">M06</span>검색경로 결정기</div></div></div>
+              <span class="bfrd-arw"><svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="7" x2="13" y2="7"/><path d="M12 2.5l6 4.5-6 4.5"/></svg></span>
+              <div class="bfrd-area c-ret"><div class="ah"><span class="an">3</span>후보 회수</div><div class="bfrd-chips"><div class="bfrd-chip"><span class="mid">M07</span>장서 범위 필터</div><div class="bfrd-chip"><span class="mid">M08</span>정확 검색기</div><div class="bfrd-chip"><span class="mid">M09</span>책 지문 검색기</div><div class="bfrd-chip"><span class="mid">M10</span>의미 검색기</div><div class="bfrd-chip"><span class="mid">M11</span>관련도서 검색기</div></div></div>
+              <span class="bfrd-arw"><svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="7" x2="13" y2="7"/><path d="M12 2.5l6 4.5-6 4.5"/></svg></span>
+              <div class="bfrd-area c-rank"><div class="ah"><span class="an">4</span>순위 결합·품질 제어</div><div class="bfrd-chips"><div class="bfrd-chip"><span class="mid">M12</span>검색결과 융합기</div><div class="bfrd-chip"><span class="mid">M13</span>관련성 보호기</div></div></div>
+              <span class="bfrd-arw"><svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="7" x2="13" y2="7"/><path d="M12 2.5l6 4.5-6 4.5"/></svg></span>
+              <div class="bfrd-area c-del"><div class="ah"><span class="an">5</span>결과 전달·운영</div><div class="bfrd-chips"><div class="bfrd-chip"><span class="mid">M14</span>결과정보 구성기</div><div class="bfrd-chip"><span class="mid">M15</span>검색결과 표시기</div><div class="bfrd-chip"><span class="mid">M16</span>검색계획 캐시</div><div class="bfrd-chip"><span class="mid">M17</span>검색품질 기록기</div></div></div>
+              <span class="bfrd-arw"><svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="7" x2="13" y2="7"/><path d="M12 2.5l6 4.5-6 4.5"/></svg></span>
+              <div class="bfrd-node c-del"><span class="nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8L18.5 7v14.5H6z"/><path d="M14 2.5V7h4.5"/><path d="M9 12.5h6M9 16h6"/></svg></span><span class="nt">결과 목록</span><span class="ns">시험용 PC에 표시</span></div>
+            </div>
+
+            <!-- 지원 밴드: 색인 준비(오프라인) · 저장소 · 외부 연계 -->
+            <div class="bfrd-support">
+              <div class="bfrd-area c-idx" style="flex:1.5"><div class="ah"><span class="an">1</span>색인 준비 <span class="sub">· 검색 전 오프라인</span></div><div class="bfrd-chips row"><div class="bfrd-chip"><span class="mid">M01</span>서지 원장</div><div class="bfrd-chip"><span class="mid">M04</span>검색 통제사전</div><div class="bfrd-chip"><span class="mid">M02</span>책 지문 생성기</div><div class="bfrd-chip"><span class="mid">M03</span>벡터 생성기</div></div></div>
+              <div class="bfrd-node c-db" style="flex:0 0 150px"><span class="nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.7"/><path d="M5 5.5v13c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7v-13"/><path d="M5 12c0 1.5 3.1 2.7 7 2.7s7-1.2 7-2.7"/></svg></span><span class="nt">검색 데이터 저장소</span><span class="ns">Supabase PostgreSQL<br>서지·지문·벡터 색인</span></div>
+              <div class="bfrd-node c-ai" style="flex:0 0 138px"><span class="nico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.7 5.3 5.3 1.7-5.3 1.7L12 16.5l-1.7-5.3L5 9.5l5.3-1.7L12 2.5z"/></svg></span><span class="nt">외부 연계 서비스</span><span class="ns">Gemini · Voyage</span></div>
+            </div>
+
+            <div class="bfrd-legend"><span class="k"><span class="sol"></span>주 처리 경로 (좌 → 우)</span><span class="k"><span class="dsh"></span>색인 공급 · 후보 데이터 · 결과 표시 · 캐시 · 품질관측</span></div>
+          </div>
+        </div>
+        <figcaption>그림 1. 시험구성 및 검색 처리 흐름 — 실선은 좌→우 시험 요청 처리(질의 해석 → 후보 회수 → 순위 결합·품질 제어 → 결과 전달), 점선은 색인 공급·결과 표시·캐시·품질관측 등 부가·응답 경로. 각 박스는 규격서 3.1의 다섯 기능 영역과 대응한다.</figcaption>
+      </figure>
+
+      <h3>시험구성 설명</h3>
+      <ol class="steps">
+        <li>시험자는 시험용 PC의 웹 브라우저를 이용하여 BIBLO Search Engine에 접속한다.</li>
+        <li>시험용 PC는 인터넷을 통해 신청제품의 공개 HTTPS 접점에 연결한다.</li>
+        <li>검색 요청은 nginx를 거쳐 좌측에서 우측으로 <code>질의 해석 → 후보 회수 → 순위 결합·품질 제어 → 결과 전달</code> 순서로 처리된다.</li>
+        <li><strong>색인 준비 영역</strong>은 검색 전에 서지정보, 책 지문, 의미 벡터 및 통제사전을 생성하여 검색 데이터 저장소에 공급한다.</li>
+        <li><strong>질의 해석 영역</strong>은 입력을 정규화하고 정확 지목형·키워드형·자연어 묘사형·관련도서형 등의 검색경로를 결정한다.</li>
+        <li><strong>후보 회수 영역</strong>은 장서 범위를 적용하고 정확 검색, 책 지문 검색, 의미 검색 또는 관련도서 검색을 수행한다.</li>
+        <li><strong>순위 결합·품질 제어 영역</strong>은 각 검색경로의 후보를 통합하고 중복·분야오염·비도서·조건 위반 결과를 제거하거나 강등한다.</li>
+        <li><strong>결과 전달·운영 영역</strong>은 실제 서지정보와 검색 근거를 보강하여 결과 목록을 표시하고 캐시와 품질관측 정보를 관리한다.</li>
+        <li>Gemini와 Voyage는 자연어 질의 구조화와 의미 임베딩 생성에 사용되며, Supabase PostgreSQL은 서지·책 지문·벡터 후보 데이터를 제공한다.</li>
+        <li>최종 결과는 실제 서지 레코드의 제목, 저자, 출판사, 발행연도, 표지 및 관련 근거로 구성되어 시험용 PC에 표시된다.</li>
+      </ol>
+
+      <h3>시험장비 및 네트워크</h3>
+      <div class="tbl-wrap">
+        <table class="kv">
+          <tbody>
+            <tr><th scope="row">시험용 PC</th><td>1대, Windows 11 또는 macOS, 화면 해상도 1,920×1,080 이상 권고</td></tr>
+            <tr><th scope="row">웹 브라우저</th><td>Google Chrome 시험일 현재 안정 버전. 정확한 버전은 시험결과서에 기록</td></tr>
+            <tr><th scope="row">입력장치</th><td>키보드·마우스</td></tr>
+            <tr><th scope="row">시험 네트워크</th><td>공용 인터넷 접속, DNS 조회 및 외부 HTTPS 통신 가능</td></tr>
+            <tr><th scope="row">접속 프로토콜</th><td>HTTPS/TLS, TCP 443</td></tr>
+            <tr><th scope="row">접속 주소</th><td><code>https://3-38-233-135.sslip.io/</code></td></tr>
+            <tr><th scope="row">검색 응용 서버</th><td>AWS EC2, Node.js 기반 BIBLO Search API</td></tr>
+            <tr><th scope="row">데이터 저장소</th><td>Supabase PostgreSQL, HNSW 벡터 색인 및 문자열 검색 색인</td></tr>
+            <tr><th scope="row">외부 연계</th><td>Gemini API, Voyage Embedding API</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ===================== 2 ===================== -->
+    <section id="s2">
+      <div class="sec-head"><span class="num">§2</span><h2>신청제품 소프트웨어 정보</h2></div>
+      <div class="tbl-wrap">
+        <table class="kv">
+          <tbody>
+            <tr><th scope="row">제품명</th><td><strong>BIBLO Search Engine</strong></td></tr>
+            <tr><th scope="row">모델명</th><td class="mono-cell"><strong>BIBLO-SE-BFRD v1.0</strong></td></tr>
+            <tr><th scope="row">모델명 의미</th><td>BIBLO Search Engine — Fingerprint Retrieval &amp; Discovery</td></tr>
+            <tr><th scope="row">제조사</th><td><strong>주식회사텐소프트웍스</strong></td></tr>
+            <tr><th scope="row">제품형태</th><td>웹 기반 검색 소프트웨어 및 API</td></tr>
+            <tr><th scope="row">운영환경</th><td>AWS EC2, Node.js, Supabase PostgreSQL, 외부 AI·임베딩 API 연계</td></tr>
+            <tr><th scope="row">접속방식</th><td>웹 브라우저 및 HTTPS API</td></tr>
+            <tr><th scope="row">용도</th><td>도서관·공공기관·전자상거래 등 대량의 자료를 보유한 서비스에 검색 기능을 제공하는 소프트웨어로서, 제목·저자·주제어 등 메타데이터 검색과 자연어 문장 검색을 지원하고, 어휘 일치 검색 결과와 의미 벡터 검색 결과를 융합·재정렬하여 관련도 순 결과 목록을 이용자에게 제공한다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="tag">2.1</span> 제품 기능 범위</h3>
+      <ul class="bullets">
+        <li>ISBN·제목·저자·출판사 등 정확 검색</li>
+        <li>제목과 저자의 역할을 포함한 문장형 지목 검색</li>
+        <li>주제어·장르·인물·사건·장소·독자대상 등 책 지문 검색</li>
+        <li>감정·상황·목적·분위기를 포함한 자연어 문장 검색</li>
+        <li>오타·띄어쓰기·한자 독음·작가 별칭 보정 검색</li>
+        <li>어휘 검색과 의미 벡터 검색 결과의 순위 융합</li>
+        <li>다의어·분야오염·비도서·언어 불일치 결과의 억제</li>
+        <li>유사 도서 및 공인 큐레이션 도서 발견</li>
+        <li>실제 서지 레코드 기반 결과 제공</li>
+        <li>검색 실패·처리경로·처리시간 기록</li>
+      </ul>
+
+      <h3><span class="tag">2.2</span> 시험대상과 제외대상</h3>
+      <div class="two-col">
+        <div class="sub-card">
+          <h4>시험대상</h4>
+          <ul class="bullets">
+            <li>검색어 입력부터 결과 목록 표시까지의 검색 기능</li>
+            <li>공개 웹 검색 화면과 해당 화면이 호출하는 검색 API</li>
+            <li>시험 시점에 확정된 검색 색인과 검색 통제사전</li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h4>본 단계 시험 제외대상</h4>
+          <ul class="bullets">
+            <li>회원가입·로그인·대출·결제·게시판 기능</li>
+            <li>관리자용 서지 수집·편집 기능</li>
+            <li>외부 AI 사업자 자체 서비스의 내부 품질</li>
+            <li>검색결과에 포함된 책 내용의 사실성에 대한 출판물 검증</li>
+            <li>성능효율성, 보안성, 사용성 등 기능 정확성 이외의 품질특성</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 3 ===================== -->
+    <section id="s3">
+      <div class="sec-head"><span class="num">§3</span><h2>신청제품(소프트웨어) 구성</h2></div>
+      <p class="sec-intro">연구보고서의 <strong>17개 내부 모듈</strong>은 시험 의뢰서에서 식별하기 쉽도록 다섯 기능 영역으로 묶는다. 기능 영역은 물리적인 서버 계층이 아니라 구성요소의 책임을 구분한 것이다.</p>
+
+      <h3><span class="tag">3.1</span> 구성요소와 용도</h3>
+      <p>모듈 ID와 설계모델 정식명은 <a href="https://3-38-233-135.sslip.io/biblo-search-model.html" target="_blank" rel="noopener">BIBLO 검색모델 §5.2 모듈 정의</a>를 따른다. <code>구성요소명</code>은 시험기관이 기능을 쉽게 식별할 수 있도록 풀어 쓴 한국어 명칭이며, 두 문서의 구성요소는 <strong>M01부터 M17까지 1:1로 대응</strong>한다.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>기능 영역</th><th>모듈 ID</th><th>구성요소명</th><th>설계모델 정식명</th><th>용도</th></tr></thead>
+          <tbody>
+            <tr><td class="group-cell" rowspan="4">색인 준비</td><td class="rowh mono-cell">M01</td><td class="rowh">서지 원장</td><td class="mono-cell" style="color:var(--muted)">Catalog Ledger</td><td>ISBN, 제목, 저자, 출판사, 발행연도, 언어, 자료유형, 소장정보 등 검색결과의 기준이 되는 실제 서지 레코드를 보관한다.</td></tr>
+            <tr><td class="rowh mono-cell">M02</td><td class="rowh">책 지문 생성기</td><td class="mono-cell" style="color:var(--muted)">Fingerprint Forge</td><td>도서 내용을 개념, 장르, 장소, 사건, 인물, 독자대상, 목적, 분위기, 특징 등 검색 가능한 다축 정보로 구조화한다.</td></tr>
+            <tr><td class="rowh mono-cell">M03</td><td class="rowh">벡터 생성기</td><td class="mono-cell" style="color:var(--muted)">Vector Foundry</td><td>책 지문과 검색용 텍스트를 의미 임베딩으로 변환하고 벡터 색인을 구성한다.</td></tr>
+            <tr><td class="rowh mono-cell">M04</td><td class="rowh">검색 통제사전</td><td class="mono-cell" style="color:var(--muted)">Control Atlas</td><td>동의어, 오타, 한자 독음, 작가 대표작, 분야오염 규칙, 공인 큐레이션 정보를 관리한다.</td></tr>
+
+            <tr><td class="group-cell" rowspan="2">질의 해석</td><td class="rowh mono-cell">M05</td><td class="rowh">검색어 정규화기</td><td class="mono-cell" style="color:var(--muted)">Query Lens</td><td>특수기호, 반복 자모, 불필요한 공백을 정리하고 ISBN·언어·부정어·역할어 등의 질의 특징을 식별한다.</td></tr>
+            <tr><td class="rowh mono-cell">M06</td><td class="rowh">검색경로 결정기</td><td class="mono-cell" style="color:var(--muted)">Intent Compass</td><td>질의를 정확 지목형, 키워드형, 자연어 묘사형, 유사도서형, 큐레이션형 또는 추가정보 필요형으로 구분하고 실행할 검색 경로를 결정한다.</td></tr>
+
+            <tr><td class="group-cell" rowspan="5">후보 회수</td><td class="rowh mono-cell">M07</td><td class="rowh">장서 범위 필터</td><td class="mono-cell" style="color:var(--muted)">Collection Gate</td><td>기관·학교·서비스가 보유하거나 제공할 수 있는 장서 및 자료유형의 검색 범위를 적용한다.</td></tr>
+            <tr><td class="rowh mono-cell">M08</td><td class="rowh">정확 검색기</td><td class="mono-cell" style="color:var(--muted)">Exact Anchor</td><td>ISBN, 제목, 저자, 출판사, 한자 독음, 작가 대표작 및 확인된 오타를 이용해 특정 도서를 신속하게 검색한다.</td></tr>
+            <tr><td class="rowh mono-cell">M09</td><td class="rowh">책 지문 검색기</td><td class="mono-cell" style="color:var(--muted)">Facet Retriever</td><td>자연어에서 구조화된 필수조건, 가산조건 및 제외조건을 책 지문의 각 의미축에 적용하여 후보를 검색한다.</td></tr>
+            <tr><td class="rowh mono-cell">M10</td><td class="rowh">의미 검색기</td><td class="mono-cell" style="color:var(--muted)">Semantic Navigator</td><td>줄거리, 감정, 상황, 분위기처럼 정확한 색인어가 없는 문장을 의미 벡터 공간에서 검색한다.</td></tr>
+            <tr><td class="rowh mono-cell">M11</td><td class="rowh">관련도서 검색기</td><td class="mono-cell" style="color:var(--muted)">Discovery Bridge</td><td>기준 도서와 지문이 유사한 책 또는 공인 추천목록에 포함된 책을 검색한다.</td></tr>
+
+            <tr><td class="group-cell" rowspan="2">순위·품질 제어</td><td class="rowh mono-cell">M12</td><td class="rowh">검색결과 융합기</td><td class="mono-cell" style="color:var(--muted)">Fusion Loom</td><td>정확 검색, 책 지문 검색, 의미 검색 등 서로 다른 후보 순위를 RRF 방식으로 통합하고 중복을 제거한다.</td></tr>
+            <tr><td class="rowh mono-cell">M13</td><td class="rowh">관련성 보호기</td><td class="mono-cell" style="color:var(--muted)">Relevance Guard</td><td>다의어 분야오염, 비도서, 언어 불일치, 픽션·논픽션 충돌 및 제외조건 위반 결과를 제거하거나 강등한다.</td></tr>
+
+            <tr><td class="group-cell" rowspan="4">결과 전달·운영</td><td class="rowh mono-cell">M14</td><td class="rowh">결과정보 구성기</td><td class="mono-cell" style="color:var(--muted)">Evidence Packager</td><td>검색된 ISBN에 표지, 판, 장르, 시놉시스, 독자대상, 소장정보 및 큐레이션 근거를 결합한다.</td></tr>
+            <tr><td class="rowh mono-cell">M15</td><td class="rowh">검색결과 표시기</td><td class="mono-cell" style="color:var(--muted)">Result Stream</td><td>빠른 정확 결과와 정밀 검색 결과를 중복 없이 웹·모바일 화면에 표시한다.</td></tr>
+            <tr><td class="rowh mono-cell">M16</td><td class="rowh">검색계획 캐시</td><td class="mono-cell" style="color:var(--muted)">Determinism Memory</td><td>동일 질의의 구조화 결과와 관련도서 결과를 재사용하여 검색결과의 일관성과 처리 효율을 높인다.</td></tr>
+            <tr><td class="rowh mono-cell">M17</td><td class="rowh">검색품질 기록기</td><td class="mono-cell" style="color:var(--muted)">Quality Observatory</td><td>검색경로, 후보 수, 처리시간, 검색 실패 및 저신뢰 질의를 기록하여 품질평가와 회귀시험에 사용한다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="tag">3.2</span> 주요 구성요소 간 데이터 흐름</h3>
+      <ol class="steps">
+        <li>검색어 정규화기가 사용자 입력을 정리한다.</li>
+        <li>검색경로 결정기가 질의 종류와 검색계획을 만든다.</li>
+        <li>장서 범위 필터가 검색 가능한 자료 범위를 확정한다.</li>
+        <li>정확 검색기, 책 지문 검색기, 의미 검색기 또는 관련도서 검색기가 후보를 회수한다.</li>
+        <li>검색결과 융합기가 후보 순위를 결합한다.</li>
+        <li>관련성 보호기가 부적절한 후보를 제거하거나 강등한다.</li>
+        <li>결과정보 구성기가 실제 서지정보와 검색 근거를 결합한다.</li>
+        <li>검색결과 표시기가 이용자에게 관련도 순 결과 목록을 제공한다.</li>
+        <li>검색계획 캐시와 검색품질 기록기는 결과 일관성과 사후 품질관리를 지원한다.</li>
+      </ol>
+    </section>
+
+    <!-- ===================== 4 ===================== -->
+    <section id="s4">
+      <div class="sec-head"><span class="num">§4</span><h2>시험항목 설계 기준 — 최종 5개</h2></div>
+      <p class="sec-intro">시험기관 제출 한도(5개)에 맞춰 정식 시험항목을 <strong>5개로 확정</strong>한다. 기능 정확성에 편중하지 않고 ISO 품질특성(정확성·적절성·성능)에 걸쳐 BIBLO의 기본 기능·핵심 차별 기능·실제 운영 가능성을 검증한다. 성적서에는 아래 5개 시험항목만 기재한다.</p>
+      <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">번호</th><th>최종 시험항목명</th><th>선정 이유</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">1</th><td class="content"><b>KS X ISO/IEC 25023:2016 8.2.2 기능 정확성 측정 [FCr-1-G] — 정확 도서 식별 검색</b></td><td class="content">검색엔진이 반드시 충족해야 할 기본 기능</td></tr>
+            <tr><th class="gubun">2</th><td class="content"><b>KS X ISO/IEC 25023:2016 8.2.2 기능 정확성 측정 [FCr-1-G] — 다축 책 지문 기반 자연어 검색</b></td><td class="content">BIBLO의 가장 핵심적인 차별 기능</td></tr>
+            <tr><th class="gubun">3</th><td class="content"><b>KS X ISO/IEC 25023:2016 8.2.2 기능 정확성 측정 [FCr-1-G] — 중의어·부정조건·분야오염 제어</b></td><td class="content">범용 하이브리드 검색과 결과 차이가 분명하게 나타나는 품질 제어 기능</td></tr>
+            <tr><th class="gubun">4</th><td class="content"><b>KS X ISO/IEC 25023:2016 8.2.3 기능 적절성 측정 [FAp-1-G, FAp-2-G] — 관련도서·공인 큐레이션 발견 과업</b></td><td class="content">단순 검색이 아니라 실제 독서 발견 과업을 완료하는지 검증</td></tr>
+            <tr><th class="gubun">5</th><td class="content"><b>KS X ISO/IEC 25023:2016 8.3.1 시간 반응성 측정 [PTb-1-G, PTb-2-G] — 검색 응답시간</b></td><td class="content">기능 정확성만 시험한다는 문제를 해소하고 실제 운영 가능성을 검증</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3><span class="tag">제외</span> 제외한 항목</h3>
+      <ul class="bullets">
+        <li>오탈자·표기 보정 및 저자·작품 역할 식별 독립시험 <span style="color:var(--muted)">— 정확 도서 식별에 내포</span></li>
+        <li>일반 자연어·감정·상황 검색 독립시험 <span style="color:var(--muted)">— 다축 지문 기반 자연어 검색으로 통합</span></li>
+        <li>대용량 색인·동시 검색 처리용량 <span style="color:var(--muted)">— 통제 환경 실부하 필요</span></li>
+        <li>외부 AI·임베딩 장애 시 검색 지속 <span style="color:var(--muted)">— 통제 환경 장애주입 필요</span></li>
+        <li>모호·무효 질의 안전 처리 <span style="color:var(--muted)">— 5개 한도 내 우선순위 제외</span></li>
+      </ul>
+    </section>
+
+    <section id="s5">
+      <div class="sec-head"><span class="num">§5</span><h2>시험항목별 상세 (시험기관 서식)</h2></div>
+      <p class="sec-intro">최종 시험항목 5개의 시험기관 제출 서식(구분·내용)과 세부 <strong>검증기능</strong> 표다. <strong>내용 셀을 클릭하면 그 셀 내용이 클립보드에 복사</strong>된다(구분·라벨 셀 제외). 책 시험데이터·수치는 <strong>라이브 검색 실측으로 통과한 것만</strong> 실었다(2026-07-28).</p>
+
+      <section id="s5a">
+        <h3>시험항목 1 · 정확 도서 식별 검색 (8.2.2 [FCr-1-G])</h3>
+        <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">구분</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">시험항목 명</th><td class="content">KS X ISO/IEC 25023:2016 8.2.2 기능 정확성 측정 [FCr-1-G] — 정확 도서 식별 검색</td></tr>
+            <tr><th class="gubun">시험기준</th><td class="content">제목·저자·ISBN·서지 질의 14건에서 기대 도서가 결과 1위(Top1)에 표시되는지 · Top1 정확도 90 % 이상</td></tr>
+            <tr><th class="gubun">시험구성</th><td class="content">시험구성 1</td></tr>
+            <tr><th class="gubun">시험도구</th><td class="content">Google Chrome</td></tr>
+            <tr><th class="gubun">사전조건</th><td class="content">· 시험용 네트워크 (서버 3.38.233.135 · 시험용 PC 10.5.102.41) · 접속 주소 https://3-38-233-135.sslip.io/<br>· 신청기관이 색인 구축 완료 (색인 1,588,401권 · 지문 894,856권 · 임베딩 759,980권 · 2026년 7월 23일)<br>· 시험데이터의 질의어·기대 도서군을 확정 제공 · 각 질의 전 브라우저 초기화</td></tr>
+            <tr><th class="gubun">시험데이터</th><td class="content">제목·저자·서지 명시 질의 14건 (라이브 실측, 2026-07-28)<br>1. 채식주의자 · 2. 손원평 아몬드 · 3. 나의 눈부신 친구 · 4. 남아 있는 나날 · 5. 미움받을 용기 · 6. 사피엔스 유발 하라리 · 7. 총 균 쇠 · 8. 위대한 개츠비 · 9. 1984 · 10. 82년생 김지영 조남주 · 11. 코스모스 칼 세이건 · 12. 노인과 바다 · 13. 호밀밭의 파수꾼 · 14. 불편한 편의점</td></tr>
+            <tr><th class="gubun">예상결과</th><td class="content">[결과 축] 각 질의의 기대 도서가 결과 1위(Top1)에 표시 · Top1 정확도 90 % 이상 — 라이브 실측 <b>14/14 (100 %)</b><br>[질의 → 예상 도서 (모두 Top1)]<br>1 채식주의자 → 『채식주의자』 한강 · 2 손원평 아몬드 → 『아몬드』 손원평 · 3 나의 눈부신 친구 → 『나의 눈부신 친구』 엘레나 페란테 · 4 남아 있는 나날 → 『남아 있는 나날』 가즈오 이시구로 · 5 미움받을 용기 → 『미움받을 용기』 기시미 이치로 · 6 사피엔스 유발 하라리 → 『사피엔스』 유발 하라리 · 7 총 균 쇠 → 『총, 균, 쇠』 재레드 다이아몬드 · 8 위대한 개츠비 → 『위대한 개츠비』 F. 스콧 피츠제럴드 · 9 1984 → 『1984』 조지 오웰 · 10 82년생 김지영 조남주 → 『82년생 김지영』 조남주 · 11 코스모스 칼 세이건 → 『코스모스』 칼 세이건 · 12 노인과 바다 → 『노인과 바다』 어니스트 헤밍웨이 · 13 호밀밭의 파수꾼 → 『호밀밭의 파수꾼』 J.D. 샐린저 · 14 불편한 편의점 → 『불편한 편의점』 김호연</td></tr>
+            <tr><th class="gubun">시험결과 표기 내용</th><td class="content">1) 시험결과 표기 단위 : % (소수점 첫째 자리)<br>2) 적합성 진술 : 해당없음</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="ofm-note" style="margin:1.1em 0 .4em">세부 검증기능(상세 검증항목)이 <b>모두 합격</b>해야 시험항목을 “검증됨”으로 판정한다.</p>
+        <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">상세 검증항목</th><th>검증 내용</th><th>개별 합격기준</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">검증기능 1-A</th><td class="content">정확 제목·저자·ISBN·서지 도서 식별</td><td class="content">기대 도서 Top1 정확도 90 % 이상 (라이브 실측 14/14, 100 %)</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section id="s5b">
+        <h3>시험항목 2 · 다축 책 지문 기반 자연어 검색 (8.2.2 [FCr-1-G])</h3>
+        <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">구분</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">시험항목 명</th><td class="content">KS X ISO/IEC 25023:2016 8.2.2 기능 정확성 측정 [FCr-1-G] — 다축 책 지문 기반 자연어 검색</td></tr>
+            <tr><th class="gubun">시험기준</th><td class="content">주제어(다축 지문) 8건 및 자연어 문장 7건에서 허용 정답군 중 1권 이상이 상위(Top10/Top20)에 회수되는지 · 적합률 85 %/80 % 이상</td></tr>
+            <tr><th class="gubun">시험구성</th><td class="content">시험구성 1</td></tr>
+            <tr><th class="gubun">시험도구</th><td class="content">Google Chrome</td></tr>
+            <tr><th class="gubun">사전조건</th><td class="content">· 시험용 네트워크 (서버 3.38.233.135 · 시험용 PC 10.5.102.41) · 접속 주소 https://3-38-233-135.sslip.io/<br>· 신청기관이 색인 구축 완료 (색인 1,588,401권 · 지문 894,856권 · 임베딩 759,980권 · 2026년 7월 23일)<br>· 시험데이터의 질의어·기대 도서군을 확정 제공 · 각 질의 전 브라우저 초기화</td></tr>
+            <tr><th class="gubun">시험데이터</th><td class="content">· 다축 주제어 8건 (기대 회수 Top10) : 2-1 기후위기 농업 식량 책 / 2-2 인공지능 윤리 책 / 2-3 감정노동 책 / 2-4 돌봄 노동 책 / 2-5 미디어 리터러시 가짜뉴스 책 / 2-6 우주 과학 교양서 / 2-7 노화와 죽음 웰다잉 책 / 2-8 기후위기 환경 책<br>· 자연어 문장 7건 (기대 회수 Top20) : 2-9 마음이 불안할 때 읽기 좋은 책 / 2-10 겨울 북유럽 소도시 고요한 추리소설 / 2-11 초등 저학년 아이와 죽음·이별 그림책 / 2-12 기억을 잃은 주인공이 과거를 추적하는 소설 / 2-13 시한부 인생이 마지막을 준비하는 이야기 / 2-14 노인과 소년의 우정을 그린 소설 / 2-15 전체주의 미래 사회 디스토피아 소설</td></tr>
+            <tr><th class="gubun">예상결과</th><td class="content">[결과 축] 허용 정답군 중 1권 이상이 주제어 Top10 / 자연어 Top20에 회수 · 적합률 85 %/80 % 이상 — 라이브 실측 <b>15/15 (100 %)</b><br>[질의 → 예상 도서·실측 순위]<br>2-1 → 『6번째 대멸종 시그널, 식량 전쟁』 Top3 · 2-2 → 『도덕적인 AI』 Top1 · 2-3 → 『감정노동』 Top1 · 2-4 → 『친밀한 착취』 Top1 · 2-5 → 『가짜 뉴스 시대에서 살아남기』 Top1 · 2-6 → 『살아 있는 우주』 Top1 · 2-7 → 『웰다잉의 3가지 문턱』 Top1 · 2-8 → 『환경과 정치는 어떻게 작동하는가』 Top1 · 2-9 → 『불안 극복 프로젝트』 Top4 · 2-10 → 『스노우맨』 Top2 · 2-11 → 『오래 슬퍼하지 마』 Top2 · 2-12 → 『팔월의 일요일들』 Top2 · 2-13 → 『미오카』 Top5 · 2-14 → 『부숭이의 땅힘』 Top3 · 2-15 → 『덕 시티』 Top2</td></tr>
+            <tr><th class="gubun">시험결과 표기 내용</th><td class="content">1) 시험결과 표기 단위 : % (소수점 첫째 자리)<br>2) 적합성 진술 : 해당없음</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="ofm-note" style="margin:1.1em 0 .4em">세부 검증기능(상세 검증항목)이 <b>모두 합격</b>해야 시험항목을 “검증됨”으로 판정한다.</p>
+        <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">상세 검증항목</th><th>검증 내용</th><th>개별 합격기준</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">검증기능 2-A</th><td class="content">다축 주제어(책 지문) 검색</td><td class="content">허용 정답군 Top10 회수 적합률 85 % 이상 (라이브 실측 8/8)</td></tr>
+            <tr><th class="gubun">검증기능 2-B</th><td class="content">자연어·감정·상황·목적 검색</td><td class="content">허용 정답군 Top20 회수 적합률 80 % 이상 (라이브 실측 7/7)</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section id="s5c">
+        <h3>시험항목 3 · 중의어·부정조건·분야오염 제어 (8.2.2 [FCr-1-G])</h3>
+        <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">구분</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">시험항목 명</th><td class="content">KS X ISO/IEC 25023:2016 8.2.2 기능 정확성 측정 [FCr-1-G] — 중의어·부정조건·분야오염 제어</td></tr>
+            <tr><th class="gubun">시험기준</th><td class="content">중의어 문맥을 올바른 분야로 분기하고, 부정조건(제외어)을 반영하며, 반대·제외 분야가 상위에 오염되지 않는지 · 기대 분야 Top10 포함·반대(제외) 분야 1~3위 미노출 · 적합률 80 % 이상</td></tr>
+            <tr><th class="gubun">시험구성</th><td class="content">시험구성 1</td></tr>
+            <tr><th class="gubun">시험도구</th><td class="content">Google Chrome</td></tr>
+            <tr><th class="gubun">사전조건</th><td class="content">· 시험용 네트워크 (서버 3.38.233.135 · 시험용 PC 10.5.102.41) · 접속 주소 https://3-38-233-135.sslip.io/<br>· 신청기관이 색인 구축 완료 (색인 1,588,401권 · 지문 894,856권 · 임베딩 759,980권 · 2026년 7월 23일)<br>· 시험데이터의 질의어·기대 도서군을 확정 제공 · 각 질의 전 브라우저 초기화</td></tr>
+            <tr><th class="gubun">시험데이터</th><td class="content">중의어·부정조건 질의 5건 (라이브 실측, 2026-07-28) — 중의어 3 · 부정조건 2<br>3-1 (중의어 과일↔사죄) 진심 어린 사과와 용서 관계 회복 책 / 3-2 (중의어 신체↔날씨) 눈 시력 회복 안과 건강 책 / 3-3 (중의어 음료↔자동차) 녹차 홍차 우려내는 법 다도 책 / 3-4 (부정조건 고기 제외) 고기 안 들어가는 채식 요리책 / 3-5 (부정조건 연애 제외) 연애 말고 결혼 준비에 관한 책</td></tr>
+            <tr><th class="gubun">예상결과</th><td class="content">[결과 축] 중의어를 문맥 분야로 분기하고 반대·제외 분야가 1~3위 미노출 · 적합률 80 % 이상 — 라이브 실측 <b>5/5 (100 %)</b><br>[질의 → 예상 도서 (Top1~3)]<br>3-1 → 『있잖아요 미안해요』·『5가지 사과의 언어』·『사과솔루션』 (사죄, 과일 미노출) · 3-2 → 『기적의 시력 회복법』·『우리가족 평생 눈 건강』·『안과의사 눈 운동』 (시력, 눈雪 미노출) · 3-3 → 『녹차, 다산에게 묻다』·『홍차학 개론』·『홍차 수업2』 (차茶, 자동차 미노출) · 3-4 → 『고기보다 맛있는 채식 요리』·『조선 선비의 비건 레시피』·『건강한 채식 요리 185가지』 (채식, 육류 미노출) · 3-5 → 『결혼 전에 꼭 알아야 할 12가지』·『결혼, 알고 합시다』·『결혼 전에 미리 알았더라면 좋았을 것들』 (결혼, 연애서 미노출)</td></tr>
+            <tr><th class="gubun">시험결과 표기 내용</th><td class="content">1) 시험결과 표기 단위 : % (소수점 첫째 자리)<br>2) 적합성 진술 : 해당없음</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="ofm-note" style="margin:1.1em 0 .4em">세부 검증기능(상세 검증항목)이 <b>모두 합격</b>해야 시험항목을 “검증됨”으로 판정한다.</p>
+        <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">상세 검증항목</th><th>검증 내용</th><th>개별 합격기준</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">검증기능 3-A</th><td class="content">중의어 문맥 분기</td><td class="content">동일 중의어를 문맥에 맞는 분야로 회수 · 반대 뜻 1~3위 미노출 (사과·눈·차 3건 라이브 실측 통과)</td></tr>
+            <tr><th class="gubun">검증기능 3-B</th><td class="content">부정조건(제외어) 반영</td><td class="content">제외 대상 분야가 1~3위에 미노출하고 대상 분야만 회수 (고기 제외·연애 제외 2건 라이브 실측 통과)</td></tr>
+            <tr><th class="gubun">검증기능 3-C</th><td class="content">분야오염 억제 종합</td><td class="content">반대·제외 분야 1~3위 미노출 · 적합률 80 % 이상 (라이브 실측 <b>5/5</b>, 100 %)</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section id="s5d">
+        <h3>시험항목 4 · 관련도서·공인 큐레이션 발견 과업 (8.2.3 [FAp-1-G·2-G])</h3>
+        <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">구분</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">시험항목 명</th><td class="content">KS X ISO/IEC 25023:2016 8.2.3 기능 적절성 측정 [FAp-1-G, FAp-2-G] — 관련도서·공인 큐레이션 발견 과업</td></tr>
+            <tr><th class="gubun">시험기준</th><td class="content">기준 도서에서 유사 도서·공인 큐레이션 도서를 발견하고, 추천 근거·실제 서지가 함께 제공되어 독서 발견 과업을 완료하는지</td></tr>
+            <tr><th class="gubun">시험구성</th><td class="content">시험구성 1</td></tr>
+            <tr><th class="gubun">시험도구</th><td class="content">Google Chrome</td></tr>
+            <tr><th class="gubun">사전조건</th><td class="content">· 시험용 네트워크 (서버 3.38.233.135 · 시험용 PC 10.5.102.41) · 접속 주소 https://3-38-233-135.sslip.io/<br>· 신청기관이 색인 구축 완료 (색인 1,588,401권 · 지문 894,856권 · 임베딩 759,980권 · 2026년 7월 23일)<br>· 시험데이터의 질의어·기대 도서군을 확정 제공 · 각 질의 전 브라우저 초기화<br>· 기준 도서·큐레이션 출처는 시험 전 확정</td></tr>
+            <tr><th class="gubun">시험데이터</th><td class="content">· 관련도서(유사) 발견 질의 4건 (기준 도서와 유사한 관련서 회수, 라이브 실측 2026-07-28) : 4-1 미움받을 용기 비슷한 책 / 4-2 정의란 무엇인가 비슷한 철학책 / 4-3 아몬드 비슷한 청소년 성장소설 / 4-4 넛지 비슷한 행동경제학 책<br>· 공인 큐레이션 발견 : 공인 추천목록(문학상 수상작·기관 추천) 명시 질의 (추천 출처는 시험 시점 확정)</td></tr>
+            <tr><th class="gubun">예상결과</th><td class="content">[결과 축] 기준 도서의 유사 관련서를 상위 회수(기준 도서 상위 반복 억제) + 실제 서지·근거 결합 → 발견 과업 <b>검증됨</b><br>[질의 → 예상 관련도서]<br>4-1 → 『아들러 심리학 입문』·『알프레드 아들러』·『아들러의 격려』 (아들러 심리학, 원본 미반복) · 4-2 → 『정의의 역사』·『정의에 대한 6가지 철학적 논쟁』·『누구를 위한 정의인가?』 (정의·철학 관련서) · 4-3 → 『힘센 상상』·『가시고백』·『잃어버린 것들의 나라』 (청소년 성장소설) · 4-4 → 『뇌의 거짓말』·『심리학이 경제학을 만나다』·『넛지 경제학』 (행동경제·심리)<br>※ 공인 큐레이션 도서·추천 출처 표시는 시험 시점 확정·재확인</td></tr>
+            <tr><th class="gubun">시험결과 표기 내용</th><td class="content">1) 시험결과 표기 단위 : 무차원수(검증됨/검증되지 않음)<br>2) 적합성 진술 : 해당없음</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="ofm-note" style="margin:1.1em 0 .4em">세부 검증기능(상세 검증항목)이 <b>모두 합격</b>해야 시험항목을 “검증됨”으로 판정한다.</p>
+        <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">상세 검증항목</th><th>검증 내용</th><th>개별 합격기준</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">검증기능 4-A</th><td class="content">관련도서(유사) 발견</td><td class="content">기준 도서 지문 유사군 회수 · 기준 도서 상위 반복 억제 (라이브 실측: similar 경로 동작)</td></tr>
+            <tr><th class="gubun">검증기능 4-B</th><td class="content">공인 큐레이션 발견</td><td class="content">공인 추천목록 도서 회수 · 추천 출처 표시 (시험 시점 확정)</td></tr>
+            <tr><th class="gubun">검증기능 4-C</th><td class="content">발견 근거 제공</td><td class="content">결과에 실제 서지 레코드·매칭 근거 결합(책 내용 생성 없음)</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section id="s5e">
+        <h3>시험항목 5 · 검색 응답시간 (8.3.1 [PTb-1-G·2-G])</h3>
+        <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">구분</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">시험항목 명</th><td class="content">KS X ISO/IEC 25023:2016 8.3.1 시간 반응성 측정 [PTb-1-G, PTb-2-G] — 검색 응답시간</td></tr>
+            <tr><th class="gubun">시험기준</th><td class="content">검색 경로별 웜 상태 평균·p95 응답시간이 목표(정확·키워드 ≤ 1.0초, 자연어 정밀 ≤ 3.0초) 이내인지 · 콜드스타트 분리 표기</td></tr>
+            <tr><th class="gubun">시험구성</th><td class="content">시험구성 1</td></tr>
+            <tr><th class="gubun">시험도구</th><td class="content">Google Chrome</td></tr>
+            <tr><th class="gubun">사전조건</th><td class="content">· 시험용 네트워크 (서버 3.38.233.135 · 시험용 PC 10.5.102.41) · 접속 주소 https://3-38-233-135.sslip.io/<br>· 신청기관이 색인 구축 완료 (색인 1,588,401권 · 지문 894,856권 · 임베딩 759,980권 · 2026년 7월 23일)<br>· 시험데이터의 질의어·기대 도서군을 확정 제공 · 각 질의 전 브라우저 초기화<br>· 각 질의는 웜 상태 5회 반복(콜드 1회 별도 기록)</td></tr>
+            <tr><th class="gubun">시험데이터</th><td class="content">검색 경로별 대표 질의 (각 웜 5회 반복·콜드 1회 별도 기록, 2026-07-28)<br>· 정확(fast) : 채식주의자 · 1984<br>· 키워드 : 감정노동 책<br>· 제목·저자 분해 : 사피엔스 유발 하라리<br>· 작가 검색 : 한강 소설<br>· 자연어 정밀(precision) : 1980년대 서울 변두리 평범한 가족의 한국소설 · 북유럽 추운 마을 추리소설</td></tr>
+            <tr><th class="gubun">예상결과</th><td class="content">[결과 축] 웜 p95 응답시간 — 정확·키워드 ≤ 1.0초, 자연어 정밀 ≤ 3.0초 (콜드 분리 기록) · 전 경로 목표 충족<br>[경로(대표 질의) → 실측 응답시간(웜)]<br>· 정확(fast) 채식주의자·1984 → 0.1~0.2초 (콜드 0.2~0.3초) ✓ · 키워드 감정노동 책 → ~0.6초 ✓ · 제목·저자 분해 사피엔스 유발 하라리 → ~0.3초 ✓ · 작가 한강 소설 → ~0.15초 ✓ · 자연어 정밀 1980년대 서울 변두리 가족 소설 → ~1.0초 (콜드 1.1~2.3초) ✓ · 자연어 정밀 북유럽 추운 마을 추리소설 → ~0.7초 ✓</td></tr>
+            <tr><th class="gubun">시험결과 표기 내용</th><td class="content">1) 시험결과 표기 단위 : 초(s), 소수점 둘째 자리<br>2) 적합성 진술 : 해당없음</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="ofm-note" style="margin:1.1em 0 .4em">세부 검증기능(상세 검증항목)이 <b>모두 합격</b>해야 시험항목을 “검증됨”으로 판정한다.</p>
+        <div class="tbl-wrap">
+        <table class="ofm">
+          <thead><tr><th class="gubun">상세 검증항목</th><th>검증 내용</th><th>개별 합격기준</th></tr></thead>
+          <tbody>
+            <tr><th class="gubun">검증기능 5-A</th><td class="content">정확·키워드 경로 응답시간</td><td class="content">웜 p95 ≤ 1.0초 (라이브 웜 실측 0.1~0.6초)</td></tr>
+            <tr><th class="gubun">검증기능 5-B</th><td class="content">자연어 정밀(벡터) 경로 응답시간</td><td class="content">웜 p95 ≤ 3.0초 (라이브 웜 실측 0.7~1.2초)</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+    </section>
+
+    <footer>
+      <div class="fg">
+        <span>BIBLO Search Engine 소프트웨어 시험기준·규격서 · 시험 의뢰용 초안</span>
+        <span class="mono">주식회사텐소프트웍스 · BIBLO-SE-BFRD v1.0 · v0.1 · 2026-07-28</span>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div id="copyToast" class="copy-toast" role="status" aria-live="polite">복사했습니다</div>
+
+<script>
+  (function(){
+    var root=document.documentElement, btn=document.getElementById('themeBtn');
+    function cur(){var t=root.getAttribute('data-theme'); if(t) return t; return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}
+    btn.addEventListener('click',function(){ root.setAttribute('data-theme', cur()==='dark'?'light':'dark'); });
+    // 시험기관 서식: 내용 셀 클릭 → 클립보드 복사 + 토스트 (구분 셀 제외)
+    var toast=document.getElementById('copyToast');
+    function showToast(){ if(!toast) return; toast.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){toast.classList.remove('show');},1400); }
+    function copyText(t){
+      if(navigator.clipboard && navigator.clipboard.writeText){ return navigator.clipboard.writeText(t); }
+      return new Promise(function(res){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); res(); });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.ofm td.content'), function(c){ c.tabIndex=0; });
+    function doCopy(cell){ copyText(cell.innerText.trim()).then(showToast).catch(showToast); }
+    document.addEventListener('click', function(e){ var c=e.target.closest ? e.target.closest('.ofm td.content') : null; if(c) doCopy(c); });
+    document.addEventListener('keydown', function(e){ if(e.key!=='Enter' && e.key!==' ') return; var c=e.target && e.target.classList && e.target.classList.contains('content') ? e.target : null; if(c){ e.preventDefault(); doCopy(c); } });
+  })();
+</script>
+</body>
+</html>

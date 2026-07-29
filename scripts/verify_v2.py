@@ -1,0 +1,160 @@
+# -*- coding: utf-8 -*-
+"""v2 산출물 검증 — ① v1 양식이 보존됐는가 ② 내용이 다 들어갔는가 ③ 헌법 편차는 무엇인가"""
+import os, re, sys, zipfile
+import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hwpxlib import L, qp, kids, rows_of, cells_of, cell_text, find_tbls  # noqa
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+V1 = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO 도서검색 v1.0).hwpx")
+V2 = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO Search Engine v1.0).hwpx")
+LINE_H, PAD = 1980, 900
+
+ok, bad = [], []
+
+
+def chk(cond, msg):
+    (ok if cond else bad).append(msg)
+
+
+def load(path):
+    z = zipfile.ZipFile(path)
+    return (ET.fromstring(z.read('Contents/section0.xml')),
+            ET.fromstring(z.read('Contents/header.xml')),
+            z.read('Contents/section0.xml').decode('utf-8'), z)
+
+
+s1, h1, _, _ = load(V1)
+s2, h2, raw2, z2 = load(V2)
+alltext = ''.join(t.text or '' for t in s2.iter() if L(t) == 't')
+
+
+def table_shapes(sec):
+    out = []
+    for tbl in sec.iter():
+        if L(tbl) != 'tbl':
+            continue
+        trs = rows_of(tbl)
+        if not trs:
+            continue
+        sz = tbl.find(qp('sz'))
+        cols = tuple(c.find(qp('cellSz')).get('width') for c in cells_of(trs[0]))
+        out.append((sz.get('width') if sz is not None else '?', cols))
+    return out
+
+
+# ── ① 양식 보존 : v1 과 같은 폭·열 폭 조합만 쓰는가 ─────────────────
+shapes1 = set(table_shapes(s1))
+shapes2 = table_shapes(s2)
+newshape = sorted({s for s in shapes2 if s not in shapes1})
+chk(not newshape, "표 폭·열 폭이 전부 v1 과 동일%s" %
+    ('' if not newshape else ' — v1 에 없는 조합: %s' % newshape))
+
+styles1 = {L(e) + ':' + (e.get('id') or ''): 1 for e in h1.iter()
+           if L(e) in ('charPr', 'paraPr', 'borderFill', 'style')}
+have2 = {}
+for k in ('charPr', 'paraPr', 'borderFill', 'style'):
+    have2[k] = {e.get('id') for e in h2.iter() if L(e) == k}
+missing = set()
+for e in s2.iter():
+    for attr, kind in (('charPrIDRef', 'charPr'), ('paraPrIDRef', 'paraPr'),
+                       ('borderFillIDRef', 'borderFill'), ('styleIDRef', 'style')):
+        v = e.get(attr)
+        if v is not None and v not in have2[kind]:
+            missing.add(kind + ':' + v)
+chk(not missing, "모든 스타일 참조(글꼴·크기·자간·테두리) 정상%s" %
+    ('' if not missing else ' — 미해결: %s' % missing))
+chk(all((L(e) + ':' + (e.get('id') or '')) in styles1 for e in h2.iter()
+        if L(e) in ('charPr', 'paraPr', 'borderFill', 'style')),
+    "스타일 목록이 v1 과 동일 (새 스타일 추가 없음)")
+
+nested = [t for tbl in s2.iter() if L(tbl) == 'tbl'
+          for t in tbl.iter() if L(t) == 'tbl' and t is not tbl]
+chk(not nested, "중첩 표 신설 없음 (v1 에 없던 구조를 만들지 않음)")
+
+# ── ② 셀 넘침 ────────────────────────────────────────────────────
+def cell_h(tc):
+    sl = tc.find(qp('subList'))
+    if sl is None:
+        return LINE_H
+    h = 0
+    for p in kids(sl, 'p'):
+        lsa = p.find(qp('linesegarray'))
+        h += max(1, len(kids(lsa, 'lineseg')) if lsa is not None else 1) * LINE_H
+    return h or LINE_H
+
+
+def count_over(sec):
+    """넘치는 칸 수. LINE_H 고정 추정이라 줄간격이 좁은 표(말미 등)는 과다 계상된다.
+    그래서 절대값이 아니라 **v1 기준선 대비 증가분**으로 판정한다."""
+    n = 0
+    for tbl in sec.iter():
+        if L(tbl) != 'tbl':
+            continue
+        for tr in rows_of(tbl):
+            for tc in cells_of(tr):
+                sz = tc.find(qp('cellSz'))
+                if sz is not None and cell_h(tc) > int(sz.get('height')) * 1.05:
+                    n += 1
+    return n
+
+
+base, cur = count_over(s1), count_over(s2)
+chk(cur <= base, "셀 넘침 v1 기준선 대비 증가 없음 (v1 %d · v2 %d — 말미표 추정 오차)"
+    % (base, cur))
+
+# ── ③ 내용 ───────────────────────────────────────────────────────
+items = []
+for tbl in s2.iter():
+    if L(tbl) != 'tbl':
+        continue
+    labels = [cell_text(cells_of(t)[0]).strip() for t in rows_of(tbl) if cells_of(t)]
+    if len(labels) > 2 and labels[0] == '구분' and labels[1].replace(' ', '') == '시험항목명':
+        items.append((tbl, labels[1:]))
+chk(len(items) == 5, "시험항목 %d 개 (기대 5)" % len(items))
+V1ROWS = ['시험항목명', '시험기준', '시험구성', '시험도구', '사전조건',
+          '시험데이터', '시험방법', '예상결과', '시험결과 표기 내용']
+for i, (_, labels) in enumerate(items, 1):
+    chk([x.replace(' ', '') for x in labels] == [x.replace(' ', '') for x in V1ROWS],
+        "항목 %d 행 구성이 v1 9행 그대로" % i)
+
+chk('항목 수' in alltext and '5 건' in alltext, "표지 항목 수 = 5 건")
+chk('BIBLO Search Engine v1.0' in alltext and 'BIBLO 도서검색' not in alltext, "제품명 교체 완료")
+chk(alltext.count('M17') == 1 and alltext.count('M01') == 1, "3장 17 개 구성요소 반영")
+EXPECT_N = {1: 14, 2: 15, 3: 5, 4: 4, 5: 7}
+for i, (tbl, _) in enumerate(items, 1):
+    for tr in rows_of(tbl):
+        tcs = cells_of(tr)
+        if tcs and cell_text(tcs[0]).strip() == '시험데이터':
+            n = len([x for x in cell_text(tcs[1]).split('\n')
+                     if re.match(r'\s*\d+(-\d+)?\.', x)])
+            chk(n == EXPECT_N[i], "항목 %d 시험데이터 %d 건 (기대 %d)" % (i, n, EXPECT_N[i]))
+
+chk('type="MEMO"' not in raw2, "심사 메모 없음")
+commas = re.findall(r'\d{1,3}(?:,\d{3})+', alltext)
+chk(not commas, "천 단위 쉼표 없음%s" % ('' if not commas else ' — %s' % set(commas)))
+chk(z2.testzip() is None, "zip 무결")
+
+print("=" * 74)
+for m in ok:
+    print("  PASS  " + m)
+if bad:
+    print("-" * 74)
+    for m in bad:
+        print("  FAIL  " + m)
+print("=" * 74)
+print("PASS %d / FAIL %d" % (len(ok), len(bad)))
+
+print("""
+[헌법 편차 — v1 양식 유지 지시에 따른 것. KGcT 가 적색 지적했던 항목들]
+   1. 항목표가 8행(시험조건 통합)이 아니라 v1 의 9행(사전조건·시험데이터 분리)이다.
+   2. 시험데이터가 중첩 표가 아니라 텍스트 줄이다.        (헌법 §1.2 / 메모 7·8)
+   3. 5.4 시험용 네트워크 구성 표가 없다 — v1 처럼 각 항목 사전조건에 기재.  (헌법 §1.3)
+   4. 시험결과 표기 내용은 헌법 단문형을 적용했다.        (헌법 §1.4 — 반영됨)
+   → 1~3 을 KGcT 정본 형식으로 되돌리려면 말만 하면 된다.
+
+[미결 — 5장 계승 구간, 제출 전 실값 교체 필요]""")
+for k in ("172.31", "5 Gbps, AWS managed", "gP3", "Node js", "EC2 (3.medium)", "Graviton 414"):
+    if k in alltext:
+        print("   ·", k)
