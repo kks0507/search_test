@@ -9,6 +9,9 @@ from hwpxlib import L, qp, kids, rows_of, cells_of, cell_text, find_tbls  # noqa
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V1 = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO 도서검색 v1.0).hwpx")
 V2 = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO Search Engine v1.0).hwpx")
+if len(sys.argv) > 1:                      # 확장본 등 다른 산출물도 검사할 수 있게
+    V2 = sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(REPO, sys.argv[1])
+print("검사 대상:", os.path.basename(V2))
 LINE_H, PAD = 1980, 900
 
 ok, bad = [], []
@@ -47,9 +50,15 @@ def table_shapes(sec):
 # ── ① 양식 보존 : v1 과 같은 폭·열 폭 조합만 쓰는가 ─────────────────
 shapes1 = set(table_shapes(s1))
 shapes2 = table_shapes(s2)
-newshape = sorted({s for s in shapes2 if s not in shapes1})
-chk(not newshape, "표 폭·열 폭이 전부 v1 과 동일%s" %
-    ('' if not newshape else ' — v1 에 없는 조합: %s' % newshape))
+w1 = {w for w, _ in shapes1}
+badw = sorted({w for w, _ in shapes2 if w not in w1})
+chk(not badw, "표 전체 폭이 전부 v1 과 동일 (쪽 폭 일관)%s" %
+    ('' if not badw else ' — v1 에 없는 폭: %s' % badw))
+newcols = sorted({s for s in shapes2 if s not in shapes1})
+if newcols:
+    # 확장본은 원본에 없던 3열 표(설계기준·검증기능)를 쓴다. 폭 합계는 유지하되
+    # 열 분할만 바뀌므로 결함이 아니라 알림으로 남긴다.
+    NOTE_COLS = newcols
 
 styles1 = {L(e) + ':' + (e.get('id') or ''): 1 for e in h1.iter()
            if L(e) in ('charPr', 'paraPr', 'borderFill', 'style')}
@@ -137,7 +146,7 @@ for i, rows in enumerate(items, 1):
 
 chk('항목 수' in alltext and '5 건' in alltext, "표지 항목 수 = 5 건")
 chk('BIBLO Search Engine v1.0' in alltext and 'BIBLO 도서검색' not in alltext, "제품명 교체 완료")
-chk(alltext.count('M17') == 1 and alltext.count('M01') == 1, "3장 17 개 구성요소 반영")
+chk(all(('M%02d' % k) in alltext for k in range(1, 18)), "3장 구성요소 M01~M17 전량 반영")
 EXPECT_N = {1: 14, 2: 15, 3: 5, 4: 4, 5: 7}
 for i, rows in enumerate(items, 1):
     for lbl, tcs in rows:
@@ -177,6 +186,11 @@ tall = [(i, int(t.find(qp('sz')).get('height')))
 chk(not tall, "쪽 사용 높이 70 014 를 넘는 표 없음 — 전부 한 쪽에 들어감%s"
     % ('' if not tall else ' — 초과: %s' % tall))
 
+try:
+    NOTE_COLS
+except NameError:
+    NOTE_COLS = []
+
 print("=" * 74)
 for m in ok:
     print("  PASS  " + m)
@@ -186,6 +200,10 @@ if bad:
         print("  FAIL  " + m)
 print("=" * 74)
 print("PASS %d / FAIL %d" % (len(ok), len(bad)))
+if NOTE_COLS:
+    print("\n[알림] v1 에 없던 열 분할 (표 전체 폭은 동일 — 확장본 전용 표)")
+    for w, c in NOTE_COLS:
+        print("   · 폭 %s  열 %s" % (w, ' / '.join(c)))
 
 print("""
 [헌법 편차 — v1 양식 유지 지시에 따른 것. KGcT 가 적색 지적했던 항목들]

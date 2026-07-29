@@ -10,12 +10,13 @@
 
   셀 텍스트 → content_v2.py       검증 → verify_v2.py / geom.py
 """
-import copy, os, sys
+import copy, os, re, sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hwpxlib import *          # noqa
 import content_v2 as C
+import content_ext as E
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(BASE)
@@ -23,6 +24,7 @@ SRC = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO �
 FIG = os.path.join(REPO, "assets", "시험구성도_v2.png")
 OUT = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO Search Engine v1.0).hwpx")
 BASELINE = os.path.join(REPO, "산출물", "_기준본", "규격서v2_기준본.hwpx")
+OUT_EXT = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO Search Engine v1.0)_확장본.hwpx")
 
 LINE_H = 1980
 PAD = 900
@@ -85,6 +87,16 @@ def put_para(p, text):
     scrub(p)
 
 
+def text_line(tmpl, text):
+    """빈/본문 문단을 복제해 한 줄짜리 텍스트 문단을 만든다."""
+    p = copy.deepcopy(tmpl)
+    runs = kids(p, 'run')
+    if runs and not [x for x in runs[0] if L(x) == 't']:
+        ET.SubElement(runs[0], qp('t'))
+    put_para(p, text)
+    return p
+
+
 def grow(tbl, data_rows, start=1):
     """헤더 아래 행을 data_rows 로 재구성. 원본 행 서식을 위치별로 재사용한다."""
     trs = rows_of(tbl)
@@ -106,6 +118,36 @@ def grow(tbl, data_rows, start=1):
                     tc.set('borderFillIDRef', b)
         tbl.append(tr)
     tbl.set('rowCnt', str(n + start))
+
+
+
+def clone_table(src_para, rows, head=None, widths=None):
+    """v1 의 기존 표 문단을 복제해 새 표를 만든다. 새 서식을 만들지 않는다."""
+    p = copy.deepcopy(src_para)
+    reid(p)
+    t = find_tbls(p)[0]
+    if widths:
+        rescale_cols(t, widths)
+    if head:
+        for j, hv in enumerate(cells_of(rows_of(t)[0])):
+            if j < len(head):
+                put(hv, head[j])
+    grow(t, rows)
+    fit(t)
+    return p
+
+
+def rescale_cols(tbl, widths):
+    """열 폭 조정 — 표 전체 폭(=쪽 폭)은 유지한다."""
+    for tr in rows_of(tbl):
+        for j, tc in enumerate(cells_of(tr)):
+            if j < len(widths):
+                sz = tc.find(qp('cellSz'))
+                if sz is not None:
+                    sz.set('width', str(widths[j]))
+    sz = tbl.find(qp('sz'))
+    if sz is not None:
+        sz.set('width', str(sum(widths)))
 
 
 def label_rows(tbl):
@@ -137,12 +179,22 @@ def split_tall_tables(children, limit=CHUNK_LIMIT):
     넘어갈 뿐 내용이 잘려 사라지지 않는다.
 
     가장 큰 단일 행이 54 360 이라 모든 행이 한 쪽에 들어간다 — 쪼개기가 성립한다.
+    두 번째 조각부터는 바로 앞 절 제목을 복제해 '(계속)' 을 붙인다. 조각만 보면
+    어느 시험항목의 연속인지 알 수 없어 시험원이 헷갈린다.
     """
+    HEAD_RE = re.compile(r'^\s*\d+(\.\d+)*\.?\s')
     out, log = [], []
+    last_head = None                                  # 가장 최근 절 제목 문단
     for node in children:
         tbls = [t for t in node.iter() if L(t) == 'tbl']
-        sz = tbls[0].find(qp('sz')) if tbls else None
-        if not tbls or sz is None or any(L(x) == 'pic' for x in tbls[0].iter()):
+        if not tbls:
+            txt = ''.join(x.text or '' for x in node.iter() if L(x) == 't').strip()
+            if txt and HEAD_RE.match(txt) and len(txt) < 40:
+                last_head = (node, txt)
+            out.append(node)
+            continue
+        sz = tbls[0].find(qp('sz'))
+        if sz is None or any(L(x) == 'pic' for x in tbls[0].iter()):
             out.append(node)
             continue
         h = int(sz.get('height'))
@@ -167,7 +219,11 @@ def split_tall_tables(children, limit=CHUNK_LIMIT):
             chunks.append(cur)
 
         label = cell_text(cells_of(trs[1])[1])[:20].replace('\n', ' ') if len(trs) > 1 else ''
-        for chunk in chunks:
+        for ci, chunk in enumerate(chunks):
+            if ci and last_head is not None:           # 2번째 조각부터 '(계속)' 제목
+                hp = copy.deepcopy(last_head[0])
+                put_para(hp, "  %s (계속)  " % last_head[1].strip())
+                out.append(hp)
             p = copy.deepcopy(node)
             reid(p)
             t = find_tbls(p)[0]
@@ -224,8 +280,10 @@ def table_layout(root):
 
 
 # ═══════════════════════════════════════════════ 빌드
-def build():
-    work = os.path.join(BASE, "w_v2")
+def build(variant=False):
+    """variant=True 면 확장본 — KGcT 양식에 없는 2.1·2.2 절을 추가한다."""
+    out_path = OUT_EXT if variant else OUT
+    work = os.path.join(BASE, "w_v2_ext" if variant else "w_v2")
     order = unpack(SRC, work)
     secp = os.path.join(work, "Contents", "section0.xml")
     decl, roottag = root_start_tag(secp)
@@ -253,23 +311,49 @@ def build():
         pics = [x for x in ch[5].iter() if L(x) == 'pic']
         replace_picture(pics[0], pw, ph, disp_w=45300, name="시험구성도.bmp")
     cfg = find_tbls(ch[5])[0]
-    put(cells_of(rows_of(cfg)[1])[0], C.CONFIG_DESC)
+    put(cells_of(rows_of(cfg)[1])[0], C.CONFIG_DESC + (E.FIG_CAPTION if variant else []))
     fit(cfg)
+
+    ext1 = []
+    if variant:
+        h12 = copy.deepcopy(ch[19]); put_para(h12, E.HEAD_12); ext1.append(h12)
+        ext1.append(clone_table(ch[17], E.EQUIP))          # 5장 개요 표(구분|내용) 서식
+        ext1.append(copy.deepcopy(ch[18]))
 
     # ---- 2. 신청제품 정보 : 1행 그대로 ------------------------------
     t2 = find_tbls(ch[7])[0]
     grow(t2, C.PRODUCT_INFO)
     fit(t2)
 
+    # ---- 2.1 · 2.2 (확장본 전용) -----------------------------------
+    #      KGcT 양식에는 없는 절이다. 표를 새로 만들지 않고 v1 의 기존 서식만 빌린다.
+    #      2.1 은 불릿 문단(3장 선행문장 서식), 2.2 는 5장 개요 표(구분|내용) 서식.
+    ext = []
+    if variant:
+        h21 = copy.deepcopy(ch[19]); put_para(h21, E.HEAD_21); ext.append(h21)
+        ext.append(clone_table(ch[23], E.PRODUCT_DETAIL))   # 5.2 표(구분|사양) 서식
+        ext.append(copy.deepcopy(ch[18]))
+        h22 = copy.deepcopy(ch[19]); put_para(h22, E.HEAD_22); ext.append(h22)
+        ext += [text_line(ch[10], x) for x in E.SCOPE_FUNC]
+        ext.append(copy.deepcopy(ch[18]))
+        h23 = copy.deepcopy(ch[19]); put_para(h23, E.HEAD_23); ext.append(h23)
+        ext.append(clone_table(ch[17], E.SCOPE_TARGET))
+        ext.append(copy.deepcopy(ch[18]))
+
     # ---- 3. 신청제품 구성 : 선행문장 + 3행 → 17행 -------------------
-    lead = []
-    for line in C.COMPOSITION_LEAD:
-        p = copy.deepcopy(ch[10])
-        put_para(p, line)
-        lead.append(p)
+    lead = [text_line(ch[10], x) for x in C.COMPOSITION_LEAD]
+    if variant:
+        lead += [text_line(ch[10], x) for x in E.COMPOSITION_NOTE]
     t3 = find_tbls(ch[11])[0]
     grow(t3, [[a, b] for a, b in C.COMPOSITION])
     fit(t3)
+
+    ext3 = []
+    if variant:
+        ext3.append(copy.deepcopy(ch[18]))
+        h32 = copy.deepcopy(ch[19]); put_para(h32, E.HEAD_32); ext3.append(h32)
+        ext3 += [text_line(ch[10], x) for x in E.DATA_FLOW]
+        ext3.append(copy.deepcopy(ch[18]))
 
     # ---- 4. 시험도구 · 5. 시험환경 : 행 수 그대로, 글자만 -----------
     t4 = find_tbls(ch[14])[0]
@@ -290,6 +374,12 @@ def build():
     #      v1 의 9행 구성(사전조건·시험데이터 분리)을 그대로 쓴다.
     tpl_head, tpl_body, tpl_gap = ch[31], ch[32], ch[33]
     six = []
+    if variant:
+        six += [text_line(ch[10], x) for x in E.DESIGN_LEAD]
+        six.append(clone_table(ch[14], E.DESIGN_ROWS, head=E.DESIGN_HEAD,
+                               widths=[4600, 20500, 21019]))
+        six += [text_line(ch[10], x) for x in E.EXCLUDED]
+        six.append(copy.deepcopy(ch[33]))
     for spec in C.ITEMS:
         head = copy.deepcopy(tpl_head)
         put_para(head, "  %s  " % spec["title"])
@@ -312,7 +402,13 @@ def build():
                 continue
             put(cells_of(tr)[1], lines)
         fit(tbl)
-        six += [head, body, copy.deepcopy(tpl_gap)]
+        six += [head, body]
+        if variant:                                  # 항목별 세부 검증기능 표
+            n = C.ITEMS.index(spec) + 1
+            six.append(text_line(ch[10], E.VERIFY_NOTE))
+            six.append(clone_table(ch[14], E.VERIFY[n], head=E.VERIFY_HEAD,
+                                   widths=[10500, 13500, 22119]))
+        six.append(copy.deepcopy(tpl_gap))
 
     # ---- 말미 : 날짜만 공란 ----------------------------------------
     tail = ch[56]
@@ -321,7 +417,8 @@ def build():
             t.text = t.text.replace("7월", "     월").replace("28일", "     일")
 
     # ---- 재조립 : 6장 여분 절(6.1 상위표·1-6·1-7·6.2·6.3) 제거 ------
-    new = ch[0:10] + lead + ch[11:29] + six + [tail] + ch[57:]
+    new = (ch[0:6] + ext1 + ch[6:8] + ext + ch[8:10] + lead
+           + ch[11:12] + ext3 + ch[12:29] + six + [tail] + ch[57:])
     for x in list(root):
         root.remove(x)
     for x in new:
@@ -341,9 +438,9 @@ def build():
 
     write_section(tree, secp, decl, roottag)
     reset_caret(work)
-    pack(work, OUT, order)
-    patch_zip_headers(OUT, zip_header_meta(SRC))
-    return OUT
+    pack(work, out_path, order)
+    patch_zip_headers(out_path, zip_header_meta(SRC))
+    return out_path
 
 
 if __name__ == "__main__":
@@ -352,5 +449,6 @@ if __name__ == "__main__":
         raise SystemExit("출력 경로가 기준본이다. 중단.")
     import baseline
     baseline.check(verbose=False)          # 기준본이 훼손됐으면 빌드 자체를 막는다
-    out = build()
+    variant = "--확장본" in sys.argv or "--ext" in sys.argv
+    out = build(variant)
     print("OK ->", out, os.path.getsize(out), "bytes")
