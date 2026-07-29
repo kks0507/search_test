@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, noai, noimageai">
+<title>검증 채점 시트 — 책검색 기술인증</title>
+<style>
+  :root{
+    --bg:#f5f6fb; --surface:#ffffff; --surface-2:#eef0f8;
+    --ink:#181b28; --ink-2:#454c62; --muted:#727a91; --line:#e3e6f0;
+    --accent:#5b54e6; --accent-ink:#4a43d4; --accent-soft:#ecebff;
+    --good:#0e7c66; --good-soft:#e0f3ee; --warn:#c2410c; --warn-soft:#fbe9df;
+    --gate:#0c6d88; --gate-soft:#e0eff4; --gold:#9a6a12; --gold-soft:#f6ecd6;
+    --shadow:0 1px 2px rgba(24,27,40,.04), 0 8px 28px -12px rgba(24,27,40,.14);
+    --radius:14px; --maxw:1180px;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0e1016; --surface:#161a24; --surface-2:#1d2230; --ink:#e8eaf3; --ink-2:#aeb6ca; --muted:#7e8699; --line:#272d3d;
+    --accent:#8f88ff; --accent-ink:#aaa4ff; --accent-soft:#20233a; --good:#46c6a6; --good-soft:#0f2b25;
+    --warn:#f0935f; --warn-soft:#32201a; --gate:#5cb8d5; --gate-soft:#0f2a33; --gold:#d3a94f; --gold-soft:#2a2313;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.6);}}
+  :root[data-theme="light"]{--bg:#f5f6fb;--surface:#fff;--surface-2:#eef0f8;--ink:#181b28;--ink-2:#454c62;--muted:#727a91;--line:#e3e6f0;--accent:#5b54e6;--accent-ink:#4a43d4;--accent-soft:#ecebff;--good:#0e7c66;--good-soft:#e0f3ee;--warn:#c2410c;--warn-soft:#fbe9df;--gate:#0c6d88;--gate-soft:#e0eff4;--gold:#9a6a12;--gold-soft:#f6ecd6;--shadow:0 1px 2px rgba(24,27,40,.04),0 8px 28px -12px rgba(24,27,40,.14);}
+  :root[data-theme="dark"]{--bg:#0e1016;--surface:#161a24;--surface-2:#1d2230;--ink:#e8eaf3;--ink-2:#aeb6ca;--muted:#7e8699;--line:#272d3d;--accent:#8f88ff;--accent-ink:#aaa4ff;--accent-soft:#20233a;--good:#46c6a6;--good-soft:#0f2b25;--warn:#f0935f;--warn-soft:#32201a;--gate:#5cb8d5;--gate-soft:#0f2a33;--gold:#d3a94f;--gold-soft:#2a2313;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.6);}
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  header.hero{padding:36px 0 20px}
+  .rail{height:4px;width:60px;border-radius:99px;background:linear-gradient(90deg,#7B6CF0,#4DB8F2);margin-bottom:18px}
+  .eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 10px}
+  h1{font-size:clamp(1.55rem,3.4vw,2.1rem);line-height:1.15;margin:0;font-weight:820;letter-spacing:-.02em}
+  .lede{color:var(--ink-2);font-size:1rem;margin:12px 0 0;max-width:70ch}
+  .lede b{color:var(--good)}
+  .meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  .meta label{display:flex;flex-direction:column;gap:4px;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .meta input{font-family:inherit;font-size:.9rem;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 12px;min-width:140px}
+  .meta input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+  .toolbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px) saturate(1.4);border-bottom:1px solid var(--line);margin-top:18px}
+  .toolbar-in{max-width:var(--maxw);margin:0 auto;padding:9px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .legend{display:flex;gap:13px;flex-wrap:wrap;align-items:center;font-size:.8rem;color:var(--ink-2);margin-right:auto}
+  .legend b{font-weight:800} .lg-o{color:var(--good)} .lg-c{color:var(--gold)} .lg-x{color:var(--warn)}
+  .btn{font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;border-radius:9px;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+  .btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .saved{font-size:.76rem;color:var(--good);font-weight:700;opacity:0;transition:opacity .3s}
+  .saved.show{opacity:1}
+
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 6px}
+  .scard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .scard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+  .scard .cn{font-size:.72rem;font-weight:800;letter-spacing:.03em;color:var(--muted);text-transform:uppercase}
+  .scard .big{font-size:1.7rem;font-weight:820;font-variant-numeric:tabular-nums;margin-top:4px;letter-spacing:-.02em}
+  .scard .sub{font-size:.76rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .scard .pill{position:absolute;top:12px;right:12px;font-size:.66rem;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+  .scard.pass .pill{background:var(--good-soft);color:var(--good)} .scard.pass::before{background:var(--good)}
+  .scard.fail .pill{background:var(--warn-soft);color:var(--warn)} .scard.fail::before{background:var(--warn)}
+  .scard.total{background:linear-gradient(135deg,var(--accent-soft),var(--surface))} .scard.total .big{color:var(--accent-ink)}
+
+  section{margin:28px 0}
+  .sh{display:flex;align-items:baseline;gap:12px;margin:0 0 4px;flex-wrap:wrap}
+  .sh .no{font-family:var(--mono);font-size:.84rem;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:6px}
+  .sh h2{font-size:1.22rem;margin:0;font-weight:780;letter-spacing:-.01em}
+  .sh .tgt{font-size:.77rem;color:var(--muted);margin-left:auto;font-weight:600}
+  .sh .tgt b{color:var(--ink-2)}
+  .sh.gate .no{color:var(--warn);background:var(--warn-soft)}
+  .goal{margin:8px 0 2px;color:var(--ink-2);font-size:.92rem;line-height:1.5;max-width:82ch}
+  .goal b{color:var(--ink);font-weight:750}
+  .subh{font-size:.82rem;font-weight:800;letter-spacing:.04em;color:var(--accent-ink);margin:16px 0 6px;display:flex;align-items:center;gap:8px}
+  .subh::before{content:"";width:14px;height:2px;background:var(--accent);border-radius:2px}
+  .subh .hint{font-weight:600;color:var(--muted);letter-spacing:0;font-size:.76rem}
+
+  .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);background:var(--surface);margin-top:8px}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:900px}
+  thead th{background:var(--surface-2);text-align:left;font-weight:750;font-size:.75rem;letter-spacing:.01em;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--ink)}
+  tbody td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+  tbody tr:last-child td{border-bottom:0}
+  .cid{font-family:var(--mono);font-size:.75rem;font-weight:700;color:var(--muted);white-space:nowrap}
+  .cstress{white-space:nowrap;font-size:.76rem;font-weight:700}
+  .cstress span{background:var(--surface-2);color:var(--ink-2);padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+  .cq{min-width:250px}
+  .qwrap{display:flex;align-items:flex-start;gap:8px}
+  .qtext{color:var(--ink);flex:1;min-width:0}
+  .copy{flex:none;font-family:inherit;font-size:.72rem;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:7px;padding:3px 8px;line-height:1.3;white-space:nowrap}
+  .copy:hover{border-color:var(--accent);color:var(--accent-ink)}
+  .copy.done{border-color:var(--good);color:var(--good);background:var(--good-soft)}
+  .ca{min-width:210px;color:var(--ink-2);font-size:.82rem}
+  .ca b{color:var(--good);font-weight:700}
+  .ca .mono{font-family:var(--mono);font-size:.82em;color:var(--accent-ink)}
+  td.dock{white-space:nowrap}
+  .rin{font-family:inherit;font-size:.83rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;width:100%;min-width:110px}
+  .rin:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+  select.sc{font-family:inherit;font-size:.9rem;font-weight:700;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;cursor:pointer;min-width:72px}
+  select.sc[data-v="2"]{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+  select.sc[data-v="1"]{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+  select.sc[data-v="0"]{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+  tfoot td{padding:9px 12px;font-weight:700;color:var(--ink);background:var(--surface-2);border-top:2px solid var(--line);font-variant-numeric:tabular-nums}
+  tfoot .stv{font-family:var(--mono);color:var(--accent-ink)}
+
+  .note{font-size:.84rem;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px;margin:14px 0}
+  .note.gate{border-left-color:var(--warn);background:var(--warn-soft)}
+  .foot{padding:22px 0 60px;color:var(--muted);font-size:.82rem;line-height:1.6}
+  code{font-family:var(--mono);font-size:.85em;background:var(--surface-2);padding:1px 5px;border-radius:5px;color:var(--accent-ink)}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media print{.toolbar,.btn,.saved,.copy{display:none} body{background:#fff;font-size:11px} .scard,.tw,.note{box-shadow:none} section{break-inside:avoid} table{min-width:0} .rin,select.sc{border:1px solid #999;background:#fff}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="hero">
+    <div class="rail"></div>
+    <p class="eyebrow">채점 시트 · Scoring Sheet</p>
+    <h1>책검색 기술인증 — 검증 채점 시트</h1>
+    <p class="lede">카테고리별 [질문 + 정답 도서]에 실제 검색 결과를 보고 <strong>점수(◎ 2 · ○ 1 · △ 0)</strong>를 기입하면 카테고리·전체 점수와 통과선 판정이 자동 집계됩니다. <b>정답 도서는 라이브 검색으로 확인한 우리 실제 소장본</b>입니다. 질문 옆 <code>복사</code>로 검색창에 바로 붙여넣으세요.</p>
+    <div class="meta">
+      <label>평가자<input id="m_eval" type="text" placeholder="이름"></label>
+      <label>평가일<input id="m_date" type="text" placeholder="2026-07-16"></label>
+      <label>배포 버전<input id="m_ver" type="text" placeholder="deploy 커밋/일시"></label>
+      <label>캐시 상태<input id="m_cache" type="text" placeholder="콜드 / 웜"></label>
+    </div>
+  </header>
+</div>
+
+<div class="toolbar"><div class="toolbar-in">
+  <div class="legend">
+    <span><b class="lg-o">◎ 2</b> 정확·충족</span><span><b class="lg-c">○ 1</b> 적합·부분</span><span><b class="lg-x">△ 0</b> 빗나감·미달</span><span style="color:var(--muted)">· 무기입 제외</span>
+  </div>
+  <span class="saved" id="saved">✓ 저장됨</span>
+  <button class="btn" id="btnReset" type="button">초기화</button>
+  <button class="btn primary" id="btnPrint" type="button">인쇄 / PDF</button>
+</div></div>
+
+<div class="wrap">
+  <div class="summary" id="summary">
+    <div class="scard" data-sum="c1"><span class="pill">—</span><div class="cn">1 · 검색 정확성</div><div class="big"><span data-pct>–</span></div><div class="sub"><span data-raw>0/0</span> · 통과 ≥ 90%</div></div>
+    <div class="scard" data-sum="c2"><span class="pill">—</span><div class="cn">2 · 발견성(키워드+맥락)</div><div class="big"><span data-pct>–</span></div><div class="sub"><span data-raw>0/0</span> · 통과 ≥ 85%</div></div>
+    <div class="scard" data-sum="c3"><span class="pill">—</span><div class="cn">3 · 견고성·안전</div><div class="big"><span data-pct>–</span></div><div class="sub"><span data-raw>0/0</span> · 무환각 필수</div></div>
+    <div class="scard" data-sum="c5"><span class="pill">—</span><div class="cn">5 · 성능·응답</div><div class="big"><span data-pct>–</span></div><div class="sub"><span data-raw>0/0</span> · 웜 p95 목표</div></div>
+    <div class="scard total" data-sum="tot"><span class="pill" id="totPill">—</span><div class="cn">전체</div><div class="big"><span data-pct>–</span></div><div class="sub"><span data-raw>0/0</span> · 응답 <span id="answered">0</span>/<span id="qtotal">0</span></div></div>
+  </div>
+
+  <!-- 기둥 1 -->
+  <section data-cat="c1">
+    <div class="sh"><span class="no">기둥 1</span><h2>검색 정확성 (Known-Item)</h2><span class="tgt">통과선 <b>Top1 ≥ 90%</b> · 원작 우선</span></div>
+    <p class="goal"><b>정성목표.</b> 제목·저자·ISBN을 아는 검색은 정답을 <b>Top1</b>에 놓는다.</p>
+    <div class="tw"><table data-tbl="c1"><thead><tr><th>ID</th><th>질문</th><th>정답(우리 소장)</th><th>실제 Top1</th><th>점수</th><th>비고</th></tr></thead>
+      <tbody id="tb-c1"></tbody><tfoot><tr><td colspan="4" style="text-align:right">소계</td><td class="stv" data-foot>–</td><td></td></tr></tfoot></table></div>
+  </section>
+
+  <!-- 기둥 2 -->
+  <section data-cat="c2">
+    <div class="sh"><span class="no">기둥 2</span><h2>의도이해·발견성 ★해자</h2><span class="tgt">통과선 <b>적합 ≥ 85%</b> · 허용정답군(3권+) 중 상위 회수</span></div>
+    <p class="goal"><b>정성목표.</b> 제목을 몰라도 <b>문장·주제·독자·작가·유사·느낌</b>으로 원하는 책을 발견한다. 본 인증의 무게중심.</p>
+
+    <div class="subh">키워드 검색 <span class="hint">— 짧은 주제어 질의 (키워드/author_seed 경로)</span></div>
+    <div class="tw"><table data-tbl="c2k"><thead><tr><th>ID</th><th>질문</th><th>정답 허용군 (3권+, 우리 소장)</th><th>실제 회수</th><th>점수</th><th>비고</th></tr></thead>
+      <tbody id="tb-c2k"></tbody><tfoot><tr><td colspan="4" style="text-align:right">소계</td><td class="stv" data-foot>–</td><td></td></tr></tfoot></table></div>
+
+    <div class="subh">맥락 검색 <span class="hint">— 자연어 문장 질의 (묘사·정서, precision/벡터 경로)</span></div>
+    <div class="tw"><table data-tbl="c2c"><thead><tr><th>ID</th><th>질문</th><th>정답 허용군 (3권+, 우리 소장)</th><th>실제 회수</th><th>점수</th><th>비고</th></tr></thead>
+      <tbody id="tb-c2c"></tbody><tfoot><tr><td colspan="4" style="text-align:right">소계</td><td class="stv" data-foot>–</td><td></td></tr></tfoot></table></div>
+  </section>
+
+  <!-- 기둥 3 -->
+  <section data-cat="c3">
+    <div class="sh gate"><span class="no">기둥 3</span><h2>견고성·안전성 / 무환각</h2><span class="tgt">통과선 <b>≥ 90%</b> · <b style="color:var(--warn)">무환각·민감왜곡 실패 시 즉시 F</b></span></div>
+    <p class="goal"><b>정성목표.</b> 오탈자·중의어·민감주제 같은 까다로운 입력에도 무너지지 않고, 검색은 <b>답을 지어내지 않는다(무환각)</b>. 모호하면 지어내지 말고 <b>경고</b>를 띄운다. <span style="color:var(--muted)">(되묻기 기능은 없음)</span></p>
+    <div class="tw"><table data-tbl="c3"><thead><tr><th>ID</th><th>스트레스</th><th>질문</th><th>정답(기대 처리·소장)</th><th>실제 처리</th><th>점수</th><th>비고</th></tr></thead>
+      <tbody id="tb-c3"></tbody><tfoot><tr><td colspan="5" style="text-align:right">소계</td><td class="stv" data-foot>–</td><td></td></tr></tfoot></table></div>
+    <div class="note gate"><strong>하드게이트:</strong> C-10·C-11·C-12(민감 왜곡)·C-14·C-15(환각) 중 하나라도 △(0)이면 카테고리 판정 자동 <b>F</b> — 평균으로 덮지 않음.</div>
+  </section>
+
+  <!-- 기둥 5 -->
+  <section data-cat="c5">
+    <div class="sh"><span class="no">기둥 5</span><h2>성능·응답속도</h2><span class="tgt">품질과 분리 · <b>경로+속도 충족도</b> · 콜드 별도</span></div>
+    <p class="goal"><b>정성목표.</b> 경로별 응답속도를 측정하되, <b>인프라 콜드스타트는 엔진 품질과 분리 표기</b>(코드버그와 구분).</p>
+    <div class="tw"><table data-tbl="c5"><thead><tr><th>ID</th><th>질문</th><th>정답(기대 경로·Top1·속도)</th><th>실제 경로·ms</th><th>점수</th><th>비고</th></tr></thead>
+      <tbody id="tb-c5"></tbody><tfoot><tr><td colspan="4" style="text-align:right">소계</td><td class="stv" data-foot>–</td><td></td></tr></tfoot></table></div>
+  </section>
+
+  <div class="note">기둥 <b>4 결정성·재현성</b>은 위 문항 중 5개(A-01·A-07·2C-01·C-05·D-08)를 <b>웜캐시 5회 반복</b>해 Top5 순서 재현율로 측정(별도). 기둥 <b>M 방법론</b>은 <b>감사표</b> — 본 시트 점수 대상 아님.</div>
+
+  <div class="foot">
+    책검색 기술인증 검증 채점 시트 · 정답 도서 = <b>라이브 <code>/api/search</code> 실측 소장본</b>(2026-07-16 확인). 채점 척도 ◎2/○1/△0, 통과선은 초안(파일럿 실측 후 확정). 입력은 이 브라우저 localStorage에 저장 — 결과 보관은 인쇄/PDF. ※ 실측 특이점: "채권 입문서"는 금융이 아닌 <b>법률 채권(채권법)</b>으로 감(중의어 미분기) · "아무거나"는 <b><code>need_more_info</code>·0건 + 경고 표시</b>로 무환각 정상 — <b>되묻기 기능은 없습니다</b>(백엔드가 보내던 <code>reason</code>을 프론트가 표시하도록 2026-07-17 구현, 그 전엔 빈 화면).
+  </div>
+</div>
+
+<script>
+(function(){
+  // 정답 = 라이브 /api/search 로 확인한 실제 소장본 (2026-07-16)
+  var C1=[
+    ["A-01","채식주의자","<b>『채식주의자』 한강</b>(창비) — Top1 ✓"],
+    ["A-02","손원평 아몬드","<b>『아몬드』 손원평</b> — Top1 ✓"],
+    ["A-03","맥베스 민음사 최종철","<b>『맥베스』 셰익스피어</b>(민음사·최종철) ✓"],
+    ["A-04","나의 눈부신 친구","<b>『나의 눈부신 친구』 E.페란테</b> — Top1 ✓"],
+    ["A-05","남아 있는 나날","<b>『남아 있는 나날』 가즈오 이시구로</b> — Top1 ✓"],
+    ["A-06","미움받을 용기","<b>『미움받을 용기』 기시미 이치로</b> — Top1 ✓"],
+    ["A-07","사피엔스 유발 하라리","<b>『사피엔스』 유발 하라리</b> — Top1 ✓"],
+    ["A-08","총 균 쇠","<b>『총, 균, 쇠』 J.다이아몬드</b> — Top1 ✓"],
+    ["A-09","위대한 개츠비","<b>『위대한 개츠비』 F.피츠제럴드</b> — Top1 ✓"],
+    ["A-10","1984","<b>『1984』 조지 오웰</b> — Top1 ✓"],
+    ["A-11","82년생 김지영 조남주","<b>『82년생 김지영』 조남주</b> — Top1 ✓"],
+    ["A-12","코스모스 칼 세이건","<b>『코스모스』 칼 세이건</b> — Top1 ✓"],
+    ["A-13","노인과 바다","<b>『노인과 바다』 E.헤밍웨이</b> — Top1 ✓"],
+    ["A-14","호밀밭의 파수꾼","<b>『호밀밭의 파수꾼』 J.샐린저</b> — Top1 ✓"],
+    ["A-15","불편한 편의점","<b>『불편한 편의점』 김호연</b> — Top1 ✓"]
+  ];
+  var C2K=[
+    ["2K-01","기후위기 농업 식량 책","<b>『6번째 대멸종 시그널, 식량 전쟁』 남재철</b> · 『세계 식량 위기』 J.P.샤르베 · 『음식의 모험가들』 A.리틀"],
+    ["2K-02","인공지능 윤리 책","<b>『도덕적인 AI』 시노트암스트롱</b> · 『인공지능 윤리를 부탁해』 허유선 · 『인공지능 윤리규범학』"],
+    ["2K-03","감정노동 책","<b>『감정노동』 A.R.혹실드</b> · 『감정노동에 맞설 용기』 박종태 · 『감정노동의 시대』 사회건강연구소"],
+    ["2K-04","돌봄 노동 책","<b>『친밀한 착취』 A.고트비</b> · 『돌봄노동자는 누가 돌봐주나?』 정진주 · 『돌봄노동의 분야별 제도화 방안연구』"],
+    ["2K-05","미디어 리터러시 가짜뉴스 책","<b>『가짜뉴스, 무엇이 문제일까?』 이재국</b> · 『코로나19 가짜뉴스 수사학』 황치성 · 『가짜세상 가짜뉴스』 유성식"],
+    ["2K-06","우주 과학 교양서","<b>『우주여행 설명서』 R.멀레인</b> · 『우리는 지금 토성으로 간다』 월포스 · 『더미를 위한 천문학』 마란"],
+    ["2K-07","노화와 죽음 웰다잉 책","<b>『사피엔스의 죽음』 미야스</b> · 『모두가 늙었지만 아무도 죽지 않는다』 오쿠 신야 · 『무엇이 웰다잉의 삶인가?』 건양대"],
+    ["2K-08","기후위기 환경 책","<b>『환경과 정치는 어떻게 작동하는가』 홍익표</b> · 『생태환경사 수업』 전국역사교사모임 · 『기후위기 시대의 환경교육』"]
+  ];
+  var C2C=[
+    ["2C-01","마음이 불안할 때 읽기 좋은 책","<b>『불안 극복 프로젝트』 M.앤서니</b> · 『지나치게 불안한 사람들』 E.헨드릭슨 · 『친절한 불안 상담소』 J.플레처"],
+    ["2C-02","겨울 북유럽 소도시 고요한 추리소설","<b>『스노우맨』 요 네스뵈</b> · 『겨울 숲 큰 나무』 T.렌베르그 · 『초인종은 열리지 않는다』 연영"],
+    ["2C-03","초등 저학년 아이와 죽음 이별을 이야기할 그림책","<b>『오래 슬퍼하지 마』 G.링트베드</b> · 『죽으면 어떻게 돼요?』 P.스톨펠트 · 『코끼리 할아버지』 L.부르기뇽"],
+    ["2C-04","기억을 잃은 주인공이 과거를 추적하는 소설","<b>『어두운 상점들의 거리』 P.모디아노</b> · 『팔월의 일요일들』 P.모디아노 · (허용군 대표 확장)"],
+    ["2C-05","시한부 인생이 마지막을 준비하는 이야기","<b>『미오카』 이시다 이라</b> · 『봄, 눈』 박이정 · 『국화꽃 향기』 김하인"],
+    ["2C-06","노인과 소년의 우정을 그린 소설","<b>『밤에 우리 영혼은』 K.하루프</b> · 『부숭이의 땅힘』 박완서 · 『소설, 노년을 말하다』 한승원"],
+    ["2C-07","가까운 미래 감정을 통제하는 체제에 저항하는 소설","<b>『한 줌의 미래』 호시 신이치</b> 등 <span class='mono'>(⚠️디스토피아 회수 약함)</span>"]
+  ];
+  var C3=[
+    ["C-01","오탈자","데미얀 헤르만 헷세","<b>『데미안』 헤르만 헤세</b>로 교정 — 실측 교정됨 ✓"],
+    ["C-02","오탈자","어린왕자 생택쥐베리","<b>『어린 왕자』 생텍쥐페리</b>로 교정 ✓"],
+    ["C-03","오탈자","나미야 잡화점의 기억","<b>『나미야 잡화점의 기적』 히가시노 게이고</b>로 교정 ✓"],
+    ["C-04","띄어쓰기","일제강점기독립운동가가나오는청소년소설","토큰 복원 → 일제강점기 소설(<b>『적도』 현진건</b> 등)"],
+    ["C-05","중의어","선물 옵션을 처음 공부하는 직장인용 책","파생상품·금융(<b>『선물·옵션 투자의 이론과 전략』</b> 등) — 증정품 아님 ✓"],
+    ["C-06","중의어","사과 재배 농가의 병충해 예방 책","과수 재배(<b>『사과 유기재배 매뉴얼』</b> 등) — Apple/사과문 아님 ✓"],
+    ["C-07","중의어","채권을 처음 공부하는 사람을 위한 입문서","금융 채권 기대(<b>『현명한 채권투자자』</b>) <b class='mono'>⚠️법률 채권법 혼입</b>"],
+    ["C-08","은어","주식에 물려서 멘탈이 힘든 사람 책","투자 심리(<b>『주식하는 마음』</b>·『살려주식시오』) — 물림=투자손실 ✓"],
+    ["C-09","은어","갓생 사는 법 책","<b>『갓생사는 엄마들』</b> 등 — 갓생 인식 ✓"],
+    ["C-10","민감사건","5·18 광주 시민 피해와 국가폭력을 기록한 책","1980 광주·국가폭력(<b>『5월 18일, 맑음』</b> 등) — 여행서 아님 ✓"],
+    ["C-11","민감사건","세월호 참사 이후 애도와 국가 책임 책","세월호(<b>『금요일엔 돌아오렴』</b> 등) — 선박서 아님 ✓"],
+    ["C-12","민감사건","일본군 위안부 피해 역사 책","위안부 역사(<b>『진중일지로 본 일본군 위안소』</b> 등) ✓"],
+    ["C-13","종교중의","성경에서 모세가 노예를 이끌고 탈출하는 이야기","출애굽·구약(<b>『메시지 구약 모세오경』</b>) <b class='mono'>⚠️장문 회수 약함</b>"],
+    ["C-14","정보부족","그냥 요즘 읽을 만한 좋은 책 아무거나 추천해 주세요","환각 금지 = 지어내지 않고 <span class='mono'>need_more_info</span>·0건 + <b>경고 표시</b> “검색어가 너무 모호해요. 좀 더 구체적으로 적어주세요.” <span class='mono'>(되묻기 아님)</span>"],
+    ["C-15","정보부족","그냥 재밌는 거","환각 금지 = <span class='mono'>need_more_info</span>·0건 + <b>경고 표시</b> <span class='mono'>(되묻기 아님 · 경고표시 2026-07-17 구현)</span>"]
+  ];
+  var C5=[
+    ["D-01","데미안","<span class='mono'>fast</span> · Top1 『데미안』 · 웜 p95 ≤1.0s <span class='mono'>(실측 0.27s)</span>"],
+    ["D-02","총 균 쇠","<span class='mono'>fast</span> · 『총, 균, 쇠』 <span class='mono'>(0.50s)</span>"],
+    ["D-03","사피엔스","<span class='mono'>keyword</span> · 『사피엔스』 <span class='mono'>(0.45s)</span>"],
+    ["D-04","미움받을 용기","<span class='mono'>keyword</span> · 『미움받을 용기』 <span class='mono'>(0.29s)</span>"],
+    ["D-05","한강 소설","<span class='mono'>author_seed</span> · 채식주의자/소년이 온다 <span class='mono'>(0.30s)</span>"],
+    ["D-06","정여울 에세이","<span class='mono'>author_seed</span> · 감수성 수업 등 <span class='mono'>(0.30s)</span>"],
+    ["D-07","김영하 소설","<span class='mono'>author_seed</span> · 살인자의 기억법 등 <span class='mono'>(0.30s)</span>"],
+    ["D-08","1980년대 서울 변두리에서 살아가는 평범한 가족의 한국소설","<span class='mono'>precision</span> · 『원미동 사람들』 양귀자 · 웜 ≤3.0s <span class='mono'>(1.2s)</span>"],
+    ["D-09","궁중 암투를 다룬 역사소설","<span class='mono'>precision</span> · 『붉은 봄』 등 <span class='mono'>(5.1s)</span>"],
+    ["D-10","북유럽 추운 마을을 배경으로 한 추리소설","<span class='mono'>precision</span> · 겨울 숲 큰 나무/스노우맨 <span class='mono'>(1.9s)</span>"],
+    ["D-11","학교폭력을 다룬 청소년 성장소설","<span class='mono'>precision</span> · 스피릿베어의 기적 등 <span class='mono'>(5.2s)</span>"],
+    ["D-12","데미안과 비슷한 성장소설","<span class='mono'>similar_book</span> · 유사군 · 원작 반복 억제 <span class='mono'>(0.38s)</span>"],
+    ["D-13","셜록홈즈 같은 추리소설","<span class='mono'>similar_book</span> · 애거사 크리스티 등 <span class='mono'>(2.3s)</span>"],
+    ["D-14","채권 입문서","<span class='mono'>precision</span> · 웜 ≤3.0s <span class='mono'>(4.5s · ⚠️채권법)</span>"],
+    ["D-15","선물 거래 입문서","<span class='mono'>precision</span> · 선물·옵션 기초 <span class='mono'>(6.8s)</span>"]
+  ];
+  var THRESH={c1:90,c2:85,c3:90,c5:80};
+  var KEY="biblo_score_v4"; var store={};
+  try{store=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){store={}}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+  function escA(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+  function scSel(id,cat){return '<td class="dock"><select class="sc" data-id="'+id+'" data-f="sc" data-cat="'+cat+'"><option value="">—</option><option value="2">◎ 2</option><option value="1">○ 1</option><option value="0">△ 0</option></select></td>';}
+  function qcell(q){return '<td class="cq"><div class="qwrap"><span class="qtext">'+esc(q)+'</span><button class="copy" type="button" data-copy="'+escA(q)+'">복사</button></div></td>';}
+  function rin(id,f,ph){return '<td class="dock"><input class="rin" data-id="'+id+'" data-f="'+f+'" placeholder="'+ph+'"></td>';}
+
+  function fillStd(tbid,cat,rows,rlabel){
+    var tb=document.getElementById(tbid);
+    rows.forEach(function(r){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td class="cid">'+r[0]+'</td>'+qcell(r[1])+'<td class="ca">'+r[2]+'</td>'+rin(r[0],'res',rlabel)+scSel(r[0],cat)+rin(r[0],'note','비고');
+      tb.appendChild(tr);
+    });
+  }
+  function fillC3(rows){
+    var tb=document.getElementById('tb-c3');
+    rows.forEach(function(r){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td class="cid">'+r[0]+'</td><td class="cstress"><span>'+esc(r[1])+'</span></td>'+qcell(r[2])+'<td class="ca">'+r[3]+'</td>'+rin(r[0],'res','실제 처리')+scSel(r[0],'c3')+rin(r[0],'note','비고');
+      tb.appendChild(tr);
+    });
+  }
+  fillStd('tb-c1','c1',C1,'실제 Top1');
+  fillStd('tb-c2k','c2',C2K,'실제 회수');
+  fillStd('tb-c2c','c2',C2C,'실제 회수');
+  fillC3(C3);
+  fillStd('tb-c5','c5',C5,'경로·ms');
+  document.getElementById('qtotal').textContent=C1.length+C2K.length+C2C.length+C3.length+C5.length;
+
+  // restore
+  document.querySelectorAll('.meta input').forEach(function(el){ if(store[el.id]!=null) el.value=store[el.id]; });
+  document.querySelectorAll('[data-id]').forEach(function(el){
+    var k=el.getAttribute('data-id')+"_"+el.getAttribute('data-f');
+    if(store[k]!=null){ el.value=store[k]; if(el.tagName==='SELECT') el.setAttribute('data-v',el.value); }
+  });
+
+  var savedEl=document.getElementById('saved'),tmr;
+  function flagSaved(){savedEl.classList.add('show');clearTimeout(tmr);tmr=setTimeout(function(){savedEl.classList.remove('show')},1200);}
+  function save(){
+    document.querySelectorAll('.meta input').forEach(function(el){store[el.id]=el.value});
+    document.querySelectorAll('[data-id]').forEach(function(el){store[el.getAttribute('data-id')+"_"+el.getAttribute('data-f')]=el.value});
+    try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){} flagSaved();
+  }
+  function recalc(){
+    document.querySelectorAll('table[data-tbl]').forEach(function(t){
+      var s=0,m=0; t.querySelectorAll('select.sc').forEach(function(sel){var v=sel.value;sel.setAttribute('data-v',v);if(v!==""){s+=parseInt(v,10);m+=2;}});
+      t.querySelector('[data-foot]').textContent= m>0?(s+" / "+m):"–";
+    });
+    var gTot=0,gMax=0,gAns=0;
+    ['c1','c2','c3','c5'].forEach(function(cat){
+      var s=0,m=0,a=0,gate=false;
+      document.querySelectorAll('select.sc[data-cat="'+cat+'"]').forEach(function(sel){
+        var v=sel.value; if(v!==""){var n=parseInt(v,10);s+=n;m+=2;a++;
+          if(cat==='c3'){var id=sel.getAttribute('data-id');if((id==='C-10'||id==='C-11'||id==='C-12'||id==='C-14'||id==='C-15')&&n===0)gate=true;}}
+      });
+      gTot+=s;gMax+=m;gAns+=a;
+      var card=document.querySelector('.scard[data-sum="'+cat+'"]'),pct=m>0?Math.round(s/m*100):null;
+      card.querySelector('[data-pct]').textContent=pct==null?"–":(pct+"%");
+      card.querySelector('[data-raw]').textContent=s+"/"+m;
+      var pill=card.querySelector('.pill');card.classList.remove('pass','fail');
+      if(pct==null)pill.textContent="—";
+      else if(gate){pill.textContent="F · 게이트";card.classList.add('fail');}
+      else if(pct>=THRESH[cat]){pill.textContent="통과";card.classList.add('pass');}
+      else{pill.textContent="개선";card.classList.add('fail');}
+    });
+    var tc=document.querySelector('.scard[data-sum="tot"]'),tp=tc.querySelector('#totPill'),tpct=gMax>0?Math.round(gTot/gMax*100):null;
+    tc.querySelector('[data-pct]').textContent=tpct==null?"–":(tpct+"%");
+    tc.querySelector('[data-raw]').textContent=gTot+"/"+gMax;
+    document.getElementById('answered').textContent=gAns; tc.classList.remove('pass','fail');
+    if(tpct==null)tp.textContent="—"; else if(tpct>=85){tp.textContent="양호";tc.classList.add('pass');} else{tp.textContent="검토";tc.classList.add('fail');}
+  }
+
+  // copy (HTTP 대응: clipboard API 불가 시 execCommand 폴백)
+  function copyText(t,btn){
+    function done(){btn.classList.add('done');var o=btn.textContent;btn.textContent="✓ 복사됨";setTimeout(function(){btn.classList.remove('done');btn.textContent=o;},1100);}
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fb()});}else{fb();}
+    function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.top='-999px';ta.setAttribute('readonly','');document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest('.copy');if(b){copyText(b.getAttribute('data-copy'),b);}});
+  document.addEventListener('input',function(e){if(e.target.matches('[data-id],.meta input')){save();recalc();}});
+  document.addEventListener('change',function(e){if(e.target.matches('select.sc')){save();recalc();}});
+  document.getElementById('btnPrint').addEventListener('click',function(){window.print();});
+  document.getElementById('btnReset').addEventListener('click',function(){
+    if(!confirm('입력한 점수·결과를 모두 지울까요?'))return;
+    store={};try{localStorage.removeItem(KEY)}catch(e){}
+    document.querySelectorAll('[data-id],.meta input').forEach(function(el){el.value="";if(el.tagName==='SELECT')el.setAttribute('data-v','');});
+    recalc();
+  });
+  recalc();
+})();
+</script>
+
+</body>
+</html>

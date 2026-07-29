@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIBLO admin · 검색 인덱스 — 원문 보존본 (정적)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  /* ── 아래 스타일은 원본 admin/index.html의 <style> 블록을 그대로 옮긴 것 ── */
+  :root{ --navy:#1f1f5b; --primary:#2563eb; --success:#10b981; --warning:#f59e0b; --danger:#ef4444; --purple:#7c3aed; --muted:#6b7280; --bg:#f6f7f9; --border:#e5e7eb; --card:#fff; --sidebar:#16162e; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ background:var(--bg); font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif; color:#111827; font-size:14px; }
+  .sidebar{ position:fixed; top:0; left:0; width:240px; height:100vh; background:var(--sidebar); color:#cbd2e0; overflow-y:auto; }
+  .sb-logo{ display:flex; align-items:center; gap:9px; padding:18px 18px 16px; }
+  .sb-logo .badge{ background:var(--purple); color:#fff; font-weight:800; font-size:12px; padding:4px 8px; border-radius:6px; }
+  .sb-logo .t{ font-weight:800; font-size:15px; color:#fff; line-height:1.25; } .sb-logo .t small{ font-weight:600; color:#8b93a7; font-size:11px; }
+  .sb-user{ padding:0 18px 14px; border-bottom:1px solid #2a2a48; } .sb-user .nm{ font-size:13px; color:#e5e9f0; font-weight:700; } .sb-user .ro{ font-size:11px; color:#8b93a7; }
+  .sb-group{ padding:12px 0 4px; } .sb-gtitle{ padding:8px 18px; font-size:16px; font-weight:800; color:#9aa3b8; }
+  .sb-item{ display:flex; align-items:center; gap:8px; padding:11px 18px 11px 34px; font-size:15px; color:#bcc4d4; cursor:pointer; border-left:3px solid transparent; text-decoration:none; }
+  .sb-item:hover{ background:#1d1d38; color:#e5e9f0; } .sb-item.active{ color:var(--success); background:#1a1a36; border-left-color:var(--success); font-weight:700; }
+  .sb-item .ct{ margin-left:auto; font-size:13px; color:#717a90; font-weight:700; }
+  main{ padding-left:240px; }
+  .topbar{ background:#fff; border-bottom:1px solid var(--border); padding:18px 28px; } .topbar h1{ font-size:22px; font-weight:800; color:var(--navy); } .topbar p{ font-size:14px; color:var(--muted); margin-top:4px; line-height:1.5; }
+  .content{ padding:24px 28px 60px; max-width:100%; }
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; } @media(max-width:760px){ .stats{ grid-template-columns:repeat(2,1fr); } }
+  .stat{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px 18px; } .stat .n{ font-size:27px; font-weight:800; color:var(--navy); } .stat .l{ font-size:14px; color:var(--muted); margin-top:3px; }
+  .stat.warn .n{ color:var(--warning); } .stat.ok .n{ color:var(--success); } .stat.pri .n{ color:var(--primary); }
+  .card{ background:var(--card); border:1px solid var(--border); border-radius:10px; margin-bottom:14px; overflow:hidden; }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; padding:15px 18px; border-bottom:1px solid #f3f4f6; gap:10px; flex-wrap:wrap; } .card-head h2{ font-size:18px; font-weight:800; color:var(--navy); } .card-head .sub{ font-size:14px; color:var(--muted); }
+  .search{ height:38px; padding:0 12px; border:1px solid var(--border); border-radius:8px; font-family:inherit; font-size:14px; width:240px; }
+  .tbl{ width:100%; border-collapse:collapse; font-size:14px; } .tbl th{ text-align:left; padding:11px 16px; background:#f9fafb; border-bottom:2px solid var(--border); color:#374151; font-weight:700; font-size:14px; } .tbl td{ padding:11px 16px; border-bottom:1px solid #f3f4f6; vertical-align:top; word-break:break-word; line-height:1.55; } .tbl tr:last-child td{ border-bottom:none; }
+  .tag{ display:inline-block; font-size:13px; font-weight:700; padding:3px 9px; border-radius:5px; } .tag.curated,.tag.gift{ color:var(--success); background:#e7f7f0; } .tag.auto{ color:var(--muted); background:#f3f4f6; } .tag.rule{ color:var(--primary); background:#eaf0ff; } .tag.llm{ color:var(--purple); background:#f1ebfe; } .tag.book{ color:var(--primary); background:#eaf0ff; } .tag.concept{ color:var(--purple); background:#f1ebfe; } .tag.ok{ color:var(--success); background:#e7f7f0; } .tag.warn{ color:var(--warning); background:#fdf3e3; }
+  .muted{ color:var(--muted); font-size:14px; } .empty{ padding:40px; text-align:center; color:var(--muted); font-size:14px; }
+  .note{ font-size:14px; color:var(--muted); margin-top:14px; line-height:1.65; }
+  .rule{ padding:15px 18px; border-bottom:1px solid #f3f4f6; } .rule:last-child{ border-bottom:none; }
+  .rule .rh{ display:flex; align-items:center; gap:8px; margin-bottom:5px; } .rule .rn{ font-size:16px; font-weight:800; color:#111827; } .rule .loc{ font-size:13px; color:var(--muted); font-family:ui-monospace,monospace; }
+  .rule .rd{ font-size:14px; color:#374151; line-height:1.65; }
+  /* 검수 큐 */
+  .q-row{ padding:16px 18px; border-bottom:1px solid #f3f4f6; } .q-row.done{ opacity:.5; } .q-top{ display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; } .q-term{ font-size:18px; font-weight:800; } .q-hits{ font-size:13px; color:var(--muted); background:#f3f4f6; padding:3px 10px; border-radius:999px; font-weight:700; } .q-flag{ font-size:13px; font-weight:800; color:#fff; background:var(--warning); padding:3px 10px; border-radius:6px; } .q-flag.resolved{ background:var(--success); }
+  .cands{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; } @media(max-width:760px){ .cands{ grid-template-columns:1fr; } } .cand{ border:1px solid var(--border); border-radius:8px; padding:11px 13px; } .cand .kind{ display:inline-flex; gap:5px; font-size:13px; font-weight:800; padding:3px 9px; border-radius:5px; margin-bottom:7px; } .cand.book .kind{ color:var(--primary); background:#eaf0ff; } .cand.concept .kind{ color:var(--purple); background:#f1ebfe; } .cand .ttl{ font-size:15px; font-weight:700; } .cand .meta{ font-size:14px; color:var(--muted); margin-top:4px; line-height:1.55; }
+  .q-reco{ font-size:14px; color:#374151; margin-bottom:12px; } .q-reco b{ color:var(--success); } .q-actions{ display:flex; gap:8px; flex-wrap:wrap; } .btn{ height:38px; padding:0 16px; border:1px solid var(--border); border-radius:8px; background:#fff; font-family:inherit; font-size:14px; font-weight:700; color:#374151; cursor:pointer; } .btn:hover{ background:#f9fafb; } .btn.primary{ background:var(--primary); border-color:var(--primary); color:#fff; } .btn.purple{ background:var(--purple); border-color:var(--purple); color:#fff; } .btn.ghost{ color:var(--muted); }
+
+  /* ── 아래는 원문 보존본에만 추가한 최소 장치(원문 텍스트는 일절 변경하지 않음) ── */
+  .preserve-banner{ background:#fdf3e3; border:1px solid #f3d9a8; color:#8a6d2b; padding:14px 18px; border-radius:10px; margin:0 0 22px; font-size:14px; line-height:1.7; }
+  .sec-anchor{ padding:18px 0 6px; border-top:2px dashed var(--border); margin-top:34px; }
+  .sec-anchor:first-of-type{ border-top:none; margin-top:0; }
+  .sec-anchor .hash{ display:inline-block; font-family:ui-monospace,monospace; font-size:13px; font-weight:800; color:#fff; background:var(--purple); padding:3px 10px; border-radius:6px; }
+  .sec-anchor h1{ font-size:22px; font-weight:800; color:var(--navy); margin-top:10px; }
+  .sec-anchor p.sub{ font-size:14px; color:var(--muted); margin-top:4px; line-height:1.5; }
+  .live-note{ font-size:13px; color:var(--muted); background:#f3f4f6; border-left:3px solid var(--primary); padding:9px 13px; border-radius:6px; margin:0 0 12px; line-height:1.6; }
+  code{ font-family:ui-monospace,monospace; }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sb-logo"><span class="badge">BIBLO</span><span class="t">admin<small><br>검색 인덱스</small></span></div>
+    <div class="sb-user"><div class="nm">개발사관리자</div><div class="ro">최고관리자</div></div>
+    <div class="sb-group"><div class="sb-gtitle">📚 자료 관리</div>
+      <div class="sb-item">작가 관리</div>
+      <div class="sb-item">🎬 영화 큐레이션 편집</div>
+      <div class="sb-item">책 정보 관리(ISBN)</div>
+      <div class="sb-item">맥락(교보) 에디터</div></div>
+    <div class="sb-group"><div class="sb-gtitle">📐 검색 설계 (엔진 사용법)</div>
+      <a class="sb-item" href="#design">검색 라우팅 · 잘 쓰는 법</a></div>
+    <div class="sb-group"><div class="sb-gtitle">🔍 실제 사용자 검색</div>
+      <a class="sb-item" href="#decomp">사용자 검색 기록<span class="ct"></span></a>
+      <a class="sb-item" href="#misslog">결과 없던 검색어<span class="ct"></span></a>
+      <a class="sb-item" href="#queue">모호성 의심 알림</a></div>
+    <div class="sb-group"><div class="sb-gtitle">🔗 검색어 매핑 관리</div>
+      <a class="sb-item" href="#synonyms">같은 말·동의어<span class="ct"></span></a>
+      <a class="sb-item" href="#academic">학술용어 한·영<span class="ct"></span></a>
+      <a class="sb-item" href="#clusters">인물·사건 연결<span class="ct"></span></a>
+      <a class="sb-item" href="#hanja">한자·옛 표기<span class="ct"></span></a></div>
+    <div class="sb-group"><div class="sb-gtitle">✅ 검색 품질 (수동 평가)</div>
+      <a class="sb-item" href="#rubric">검색 품질 평가</a>
+      <a class="sb-item" href="#noise">엉뚱한 결과 점검</a></div>
+    <div class="sb-group"><div class="sb-gtitle">🛠 고급·내부 설정</div>
+      <a class="sb-item" href="#rules">검색 처리 규칙</a>
+      <a class="sb-item" href="#weights">결과 순서 설정<span class="ct"></span></a>
+      <a class="sb-item" href="#paperlog">논문 검색 기록<span class="ct"></span></a>
+      <a class="sb-item" href="#disambig">확정된 뜻 목록</a></div>
+  </aside>
+
+  <main>
+    <div class="content">
+
+      <div class="preserve-banner">
+        <b>원문 보존본입니다.</b> 이 파일은 <code>ptu_main/admin/index.html</code>(라이브: <code>https://3-38-233-135.sslip.io/admin/index.html</code>)의
+        각 해시 화면(<code>#design #rules #weights #noise #rubric #hanja #clusters #academic #synonyms</code> 외 전 화면)에 담긴 <b>설명 텍스트를 한 글자도 고치지 않고</b> 정적 HTML로 펼쳐 놓은 것입니다.
+        원본은 SPA(JS로 화면을 그림)이라 해시 주소마다 화면이 바뀌지만, 여기서는 <b>모든 화면을 한 페이지에 순서대로</b> 담았습니다.<br>
+        원본 CSS·문구·태그·강조·괄호주석·오탈자까지 그대로이며, 보존본이 추가한 것은 (가) 이 안내 박스, (나) 각 절 머리의 해시 라벨, (다) DB 실시간 조회 영역에 대한 회색 안내문뿐입니다.
+        <b>DB에서 실시간으로 채워지는 표의 행(예: 동의어 498건 목록)</b>은 정적 파일에 담을 수 없어 표 머리(컬럼)와 원문 설명만 보존했습니다.
+      </div>
+
+      <!-- ══════════════════════════ #design ══════════════════════════ -->
+      <div class="sec-anchor" id="design">
+        <span class="hash">#design</span>
+        <h1>검색 설계 — 라우팅 맵 &amp; 잘 쓰는 법</h1>
+        <p class="sub">어떤 검색어가 어느 경로로 가는지 + 우리 검색엔진을 가장 잘 다루는 법(단일 출처)</p>
+      </div>
+
+  <div class="card"><div class="card-head"><h2>🚦 검색어 → 경로 <span class="muted" style="font-weight:400;font-size:13px">(위에서부터, 먼저 걸리면 멈춤)</span></h2></div>
+    <table class="tbl"><thead><tr><th>경로</th><th>걸리는 조건</th><th>예시</th><th>속도</th></tr></thead><tbody>
+      <tr><td><code>fast-isbn</code></td><td>ISBN 숫자</td><td>9788936433598</td><td>~24ms</td></tr>
+      <tr><td><code>fast-author</code></td><td>저자명(known_authors 정확일치)</td><td>한강 작가</td><td>~85ms</td></tr>
+      <tr><td><code>fast-title</code></td><td>유명 제목(known_titles 정확일치)</td><td>데미안</td><td>~171ms</td></tr>
+      <tr><td><code>fast-alias</code></td><td>약칭 사전(book_aliases)</td><td>총균쇠 → 「총, 균, 쇠」</td><td>~ms</td></tr>
+      <tr><td><code>fast-publisher</code></td><td>출판사명 정확일치 + 3권↑</td><td>올댓북스</td><td>~ms</td></tr>
+      <tr><td><code>fast-hanja</code></td><td>한자읽기(title_reading)</td><td>고려청자 → 高麗靑瓷</td><td>~93ms</td></tr>
+      <tr><td><code>fast-contains</code></td><td>제목·저자 부분일치 1~20권(=고유명사)</td><td>윤봉길</td><td>~ms</td></tr>
+      <tr><td><code>fast-tokens</code></td><td>제목에 입력 토큰 모두(AND, 순서무관)</td><td>동전 행복</td><td>~ms</td></tr>
+      <tr><td><code>fast-title-author</code></td><td>2토큰이 (제목+저자) 교차</td><td>사피엔스 하라리</td><td>~ms</td></tr>
+      <tr><td><code>fast-fuzzy</code></td><td>오타교정(실재명만)</td><td>맥베드 → 맥베스</td><td>~ms</td></tr>
+      <tr><td><code>cluster</code></td><td>인물 동음이의(조선왕 등) → 제목에 인물명 든 책 우선</td><td>고종 → 조선 고종(청 황제 古典 배제)</td><td>~ms</td></tr>
+      <tr><td><b><code>precision</code></b></td><td><b>위 다 실패 = 자연어</b> → 분해(LLM)+벡터 RRF</td><td>마음이 불안할 때 읽는 책</td><td><b>~4s</b></td></tr>
+      <tr><td><code>page</code></td><td>무한스크롤 다음 묶음(의미검색 offset)</td><td>(아래로 스크롤)</td><td>~ms</td></tr>
+    </tbody></table>
+    <div class="note">fast = 밀리초, precision = ~4초(분해+벡터 병목, 개수 무관). fast가 먼저 잡으면 precision 안 감.</div>
+  </div>
+  <div class="card"><div class="card-head"><h2>🎯 우리 검색엔진 가장 잘 다루는 법</h2></div>
+    <div class="note" style="line-height:1.9">
+      • <b>정확히 알면 그대로</b> — 제목·저자·ISBN·출판사명은 fast로 즉시(밀리초).<br>
+      • <b>막연하면 문장으로</b> — "마음이 불안할 때 읽는 책"처럼 자연어가 정답. 키워드 나열보다 의미를 더 잘 이해함.<br>
+      • <b>명사 두 개 조합</b> — "동전 행복"처럼 띄어 쓰면 제목에 둘 다 든 책.<br>
+      • <b>약칭은 사전에</b> — "총균쇠" 같은 통칭은 <code>book_aliases</code>에 등록하면 정식 제목으로 회수(관리자가 추가).<br>
+      • <b>동명이인은 인물 색인으로</b> — "고종"=조선 왕 우선(청 황제 古典 배제), <code>search_clusters</code>.<br>
+      • <b>스크롤하면 계속</b> — 결과가 관련도 임계까지 무한히 붙음(외부DB 뒤지듯). 카운트 "N+".
+    </div>
+  </div>
+  <div class="card"><div class="card-head"><h2>⚖️ 가중치 &amp; 핵심 결정</h2></div>
+    <div class="note" style="line-height:1.9">
+      <b>precision 필드 가중</b>: 제목 2.0 · 지문 1.5 · 주제명 1.0 · 의미벡터 2.0 (<code>search_weights_config</code> 5종 프리셋).<br>
+      <b>score 임계</b>: 무한스크롤 중단 0.2 · 비슷한 책 컷 0.45.<br>
+      <b>분해 모델 = gemini-2.5-flash (★ 품질 우선)</b> — flash-lite로 ~2초 빠르나 <i>분해 품질이 검색 정확도를 직접 좌우</i> → 대표 결정 "품질을 택한다"(2026-06-07). 속도는 캐시·워밍으로 완화.<br>
+      <b>관련도서 ≠ 검색</b>: 검색은 질문 키워드 출발, 관련도서는 책 출발. 경로·결과 안 섞임.
+    </div>
+  </div>
+  <div class="note">코드 단일 출처: <code>api/search.js</code> · 문서 <code>docs/검색-라우팅-맵.md</code></div>
+
+
+      <!-- ══════════════════════════ #rules ══════════════════════════ -->
+      <div class="sec-anchor" id="rules">
+        <span class="hash">#rules</span>
+        <h1>검색 처리 규칙</h1>
+        <p class="sub">검색기가 검색어를 어떻게 알아듣고 판단하는지(고급) — 운영 인계용 단일 출처</p>
+      </div>
+
+    <div class="note" style="margin:0 0 14px">알고리즘(벡터·RRF) <b>외에</b>, 우리가 케이스를 풀며 코드에 박은 규칙성입니다. 운영 인계 시 이 표가 "검색기가 왜 이렇게 동작하는가"의 단일 출처입니다. (장기적으로 STOP·정규식·임계는 데이터/색인으로 이관 — 명제 2)</div>
+    <div class="card"><div class="card-head"><h2>코드 규칙 10종</h2><span class="sub">분류: 라우팅 · 억제 · 인덱스게이트 · LLM · 랭킹</span></div>
+    <div class="rule"><div class="rh"><span class="rn">존재기반 fastPath 3분기</span><span class="tag rule">라우팅</span></div><div class="loc">api/search · fastPath</div><div class="rd">질의가 DB에 <b>소수(1~20권) 존재=고유명사</b>→그 책 / <b>다수(&gt;20)=흔한단어</b>→정밀검색 / <b>0=진짜 오타</b>→교정. trigram 임계(로직) 대신 "존재(인덱스)"로 분기 — 유관순↔유관우 떨거지 해결(DL-37).</div></div>
+    <div class="rule"><div class="rh"><span class="rn">빈약 Fast→정밀 승급</span><span class="tag rule">라우팅</span></div><div class="loc">api/search · handler</div><div class="rd">Fast가 1~2권만 회수=토픽 의심 → 정밀검색. 신뢰레인(isbn/author/hanja)·3권+는 즉답 유지(데미안41·맥베드16). 임계=3.</div></div>
+    <div class="rule"><div class="rh"><span class="rn">"X와 비슷한 책" → seed find_related</span><span class="tag rule">라우팅</span></div><div class="loc">api/search · findBookIsbn</div><div class="rd">similar 패턴 정규식 감지 → X를 <b>임베딩 보유 판본</b>으로 식별 → find_related. 실패 시 의미검색 폴백. (축약·한자 보정 폴백 포함)</div></div>
+    <div class="rule"><div class="rh"><span class="rn">중의어 분기</span><span class="tag llm">LLM 프롬프트</span></div><div class="loc">api/search · bookPrompt</div><div class="rd">선물(gift/futures)·금(gold/금요일)·예수(기독교/공모주)·옵션(선택지/파생)을 주변 단서로 분기.</div></div>
+    <div class="rule"><div class="rh"><span class="rn">동의어 정규화(topicMode)</span><span class="tag rule">인덱스 게이트</span></div><div class="loc">api/search · handler</div><div class="rd">search_synonyms 매치 시 대표어로 수렴(와이프→아내, 인공지능↔ai) → 같은 정밀검색.</div></div>
+    <div class="rule"><div class="rh"><span class="rn">fuzzy 게이트</span><span class="tag rule">억제</span></div><div class="loc">api/search · fastPath</div><div class="rd">오타교정은 질의가 DB에 <b>존재하지 않을 때만</b> 작동(존재하면 그 책 우선). 화패→화폐전쟁은 교정, 맥베드는 실존 "맥베드의 미학적 읽기" 우선.</div></div>
+    <div class="rule"><div class="rh"><span class="rn">클러스터 nlsh 통제어 매칭 + STOP</span><span class="tag rule">억제</span></div><div class="loc">api/search · clusterAugment / RPC cluster_books</div><div class="rd">자유어 title 부분매칭(상하이·만주 노이즈) 폐기 → 표준주제명(nlsh) 매칭. 지명·일반어는 STOP 리스트로 제외(만주·정치·역사…).</div></div>
+    <div class="rule"><div class="rh"><span class="rn">academic auto 힌트 제외</span><span class="tag rule">신뢰등급</span></div><div class="loc">api/paper · getTerms</div><div class="rd">분해 힌트는 source≠auto(큐레이션)만. 자동성장분은 검색 캐시에만 — "교육효과→gatekeeper" 오염 차단(DL-38).</div></div>
+    <div class="rule"><div class="rh"><span class="rn">§4 경고 게이트</span><span class="tag rule">억제</span></div><div class="loc">api/search · handler</div><div class="rd">분해 confidence&lt;TAU(모호 질의) → "검색어가 모호합니다". 환각 대신 경고(검색 vs 질문 경계).</div></div>
+    <div class="rule"><div class="rh"><span class="rn">RRF 융합 (k=60)</span><span class="tag rule">랭킹</span></div><div class="loc">api/search · rrf</div><div class="rd">정밀(MUST/SHOULD) + 벡터 의미검색을 Reciprocal Rank Fusion으로 결합.</div></div>
+    </div>
+    <div class="live-note">※ 원본 코드의 <code>RULES</code> 배열은 10개 항목이며 화면 제목은 <code>코드 규칙 ${RULES.length}종</code>으로 자동 출력됩니다. 위 목록은 배열 원문을 그대로 옮긴 것입니다(항목 텍스트 무변경).</div>
+
+
+      <!-- ══════════════════════════ #weights ══════════════════════════ -->
+      <div class="sec-anchor" id="weights">
+        <span class="hash">#weights</span>
+        <h1>결과 순서 설정</h1>
+        <p class="sub">어떤 책을 결과 위쪽에 올릴지 가중치(고급)</p>
+      </div>
+
+      <div class="live-note">이 화면은 <code>/api/admin?table=search_weights_config</code>로 DB를 실시간 조회해 표를 채웁니다(LIVE). 아래는 원본의 표 구조·안내문(<code>note</code>)을 그대로 보존한 것이며, 행 데이터는 정적 파일에 담기지 않습니다.</div>
+      <div class="stats"><div class="stat pri"><div class="n">(LIVE)</div><div class="l">총 항목 (실시간)</div></div>
+        <div class="stat"><div class="n">(LIVE)</div><div class="l">표시</div></div>
+        <div class="stat ok"><div class="n">LIVE</div><div class="l">DB 직결</div></div>
+        <div class="stat"><div class="n" style="font-size:15px;word-break:break-all">search_weights_config</div><div class="l">테이블</div></div></div>
+      <div class="card"><div class="card-head"><h2>search_weights_config</h2><input class="search" placeholder="검색 후 Enter" disabled></div>
+        <table class="tbl"><thead><tr><th>프리셋(원본)</th></tr></thead>
+        <tbody><tr><td class="empty">(DB 실시간 행 — 원본 화면에서 조회)</td></tr></tbody></table></div>
+      <div class="note">랭킹 가중 프리셋(RRF 외 부스트). 5종. · 표시 N/N건(상위)</div>
+
+
+      <!-- ══════════════════════════ #noise ══════════════════════════ -->
+      <div class="sec-anchor" id="noise">
+        <span class="hash">#noise</span>
+        <h1>엉뚱한 결과 점검 <span class="tag warn">준비중</span></h1>
+        <p class="sub">관련 없는 결과가 섞이는지 감시합니다</p>
+      </div>
+
+      <div class="stats"><div class="stat ok"><div class="n">2.1%</div><div class="l">Noise@5</div></div><div class="stat ok"><div class="n">1.4%</div><div class="l">Bad@5</div></div><div class="stat pri"><div class="n">0</div><div class="l">금주 회귀</div></div><div class="stat"><div class="n">370</div><div class="l">평가셋</div></div></div><div class="card"><div class="card-head"><h2>확장별 노이즈</h2></div><table class="tbl"><thead><tr><th>확장</th><th>after</th><th>판정</th></tr></thead><tbody><tr><td>nlsh 클러스터</td><td>0%</td><td><span class="tag ok">통과</span></td></tr><tr><td>academic auto</td><td>4.8%</td><td><span class="tag warn">오염→복구</span></td></tr><tr><td>중의어 분기</td><td>2.1%</td><td><span class="tag ok">통과</span></td></tr></tbody></table></div>
+
+
+      <!-- ══════════════════════════ #rubric ══════════════════════════ -->
+      <div class="sec-anchor" id="rubric">
+        <span class="hash">#rubric</span>
+        <h1>검색 품질 평가</h1>
+        <p class="sub">사용자가 캐릭터 스티커로 남긴 실제 만족/불만 — 만족률과 보강할 검색어(LIVE)</p>
+      </div>
+
+      <div class="live-note">이 화면은 <code>/api/admin?table=search_feedback</code>을 4회(전체·good·bad·최근) 호출해 만족률을 계산합니다(LIVE). 아래는 원본의 통계 카드·표 구조·안내문을 그대로 보존한 것입니다.</div>
+      <div class="stats">
+        <div class="stat ok"><div class="n">(LIVE)%</div><div class="l">만족률</div></div>
+        <div class="stat pri"><div class="n">(LIVE)</div><div class="l">총 피드백 (실시간)</div></div>
+        <div class="stat"><div class="n">(LIVE)</div><div class="l">😊 만족</div></div>
+        <div class="stat warn"><div class="n">(LIVE)</div><div class="l">😕 아쉬움</div></div></div>
+      <div class="card"><div class="card-head"><h2>아쉬움 피드백 — 보강 단서</h2><span class="sub">불만 검색어·코멘트 → 여기서 매핑·색인을 보강</span></div>
+        <table class="tbl"><thead><tr><th>검색어</th><th>코멘트</th><th>구분</th><th>일시</th></tr></thead><tbody>
+        <tr><td colspan="4" class="empty">아직 아쉬움 피드백이 없습니다 🎉</td></tr></tbody></table></div>
+      <div class="card"><div class="card-head"><h2>최근 피드백</h2></div>
+        <table class="tbl"><thead><tr><th>검색어</th><th>평가</th><th>코멘트</th><th>일시</th></tr></thead><tbody>
+        <tr><td colspan="4" class="empty">아직 피드백이 없습니다</td></tr></tbody></table></div>
+      <div class="note">사용자가 검색 화면 우측 캐릭터 스티커로 남긴 <b>실제 만족/불만</b>입니다 — 품질의 진짜 지표. (8항목 루브릭 정밀채점은 별도 수동 평가용)</div>
+
+
+      <!-- ══════════════════════════ #hanja ══════════════════════════ -->
+      <div class="sec-anchor" id="hanja">
+        <span class="hash">#hanja</span>
+        <h1>한자·옛 표기 읽기</h1>
+        <p class="sub">한자·옛 제목을 한글 발음으로도 찾게 합니다 — 예: "高麗靑瓷 = 고려청자"</p>
+      </div>
+
+      <div class="live-note">DB 실시간 조회 화면(<code>/api/admin?table=hanja_reading</code>). 표 구조와 안내문(<code>note</code>)만 원문 그대로 보존.</div>
+      <div class="stats"><div class="stat pri"><div class="n">(LIVE)</div><div class="l">총 항목 (실시간)</div></div>
+        <div class="stat"><div class="n">(LIVE)</div><div class="l">표시</div></div>
+        <div class="stat ok"><div class="n">LIVE</div><div class="l">DB 직결</div></div>
+        <div class="stat"><div class="n" style="font-size:15px;word-break:break-all">hanja_reading</div><div class="l">테이블</div></div></div>
+      <div class="card"><div class="card-head"><h2>hanja_reading</h2><input class="search" placeholder="검색 후 Enter" disabled></div>
+        <table class="tbl"><thead><tr><th>한자</th><th>한글음</th></tr></thead>
+        <tbody><tr><td colspan="2" class="empty">(DB 실시간 행 — 원본 화면에서 조회)</td></tr></tbody></table></div>
+      <div class="note">한자→한글 음. Fast 경로 한자 레인(고려청자→高麗靑瓷). + books.title_reading 75,758건과 연동. · 표시 N/N건(상위)</div>
+
+
+      <!-- ══════════════════════════ #clusters ══════════════════════════ -->
+      <div class="sec-anchor" id="clusters">
+        <span class="hash">#clusters</span>
+        <h1>인물·사건 연결 관리</h1>
+        <p class="sub">인물·시대를 관련 주제로 이어, 이름만 쳐도 관련 책이 나오게 합니다 — 예: "김좌진 → 청산리대첩·독립군"</p>
+      </div>
+
+      <div class="live-note">DB 실시간 조회 화면(<code>/api/admin?table=search_clusters</code>). 표 구조와 안내문(<code>note</code>)만 원문 그대로 보존.</div>
+      <div class="stats"><div class="stat pri"><div class="n">(LIVE)</div><div class="l">총 항목 (실시간)</div></div>
+        <div class="stat"><div class="n">(LIVE)</div><div class="l">표시</div></div>
+        <div class="stat ok"><div class="n">LIVE</div><div class="l">DB 직결</div></div>
+        <div class="stat"><div class="n" style="font-size:15px;word-break:break-all">search_clusters</div><div class="l">테이블</div></div></div>
+      <div class="card"><div class="card-head"><h2>search_clusters</h2><input class="search" placeholder="검색 후 Enter" disabled></div>
+        <table class="tbl"><thead><tr><th>trigger</th><th>확장 terms</th><th>kind</th></tr></thead>
+        <tbody><tr><td colspan="3" class="empty">(DB 실시간 행 — 원본 화면에서 조회)</td></tr></tbody></table></div>
+      <div class="note">결과단계 nlsh 통제어 보강(김좌진→독립운동 주제서). kind=independence/era/bible. · 표시 N/N건(상위)</div>
+
+
+      <!-- ══════════════════════════ #academic ══════════════════════════ -->
+      <div class="sec-anchor" id="academic">
+        <span class="hash">#academic</span>
+        <h1>학술용어 한·영 매핑</h1>
+        <p class="sub">한글 학술어를 영어로 연결해 논문을 정확히 찾게 합니다 — 예: "조현병 = schizophrenia"</p>
+      </div>
+
+      <div class="live-note">DB 실시간 조회 화면(<code>/api/admin?table=academic_terms</code>). 표 구조와 안내문(<code>note</code>)만 원문 그대로 보존.</div>
+      <div class="stats"><div class="stat pri"><div class="n">(LIVE)</div><div class="l">총 항목 (실시간)</div></div>
+        <div class="stat"><div class="n">(LIVE)</div><div class="l">표시</div></div>
+        <div class="stat ok"><div class="n">LIVE</div><div class="l">DB 직결</div></div>
+        <div class="stat"><div class="n" style="font-size:15px;word-break:break-all">academic_terms</div><div class="l">테이블</div></div></div>
+      <div class="card"><div class="card-head"><h2>academic_terms</h2><input class="search" placeholder="검색 후 Enter" disabled></div>
+        <table class="tbl"><thead><tr><th>한글</th><th>영어</th><th>source</th></tr></thead>
+        <tbody><tr><td colspan="3" class="empty">(DB 실시간 행 — 원본 화면에서 조회)</td></tr></tbody></table></div>
+      <div class="note">논문 분해 힌트. <b>source=auto는 자동성장(검색 중 적재)이라 힌트에서 제외</b>(교육효과→gatekeeper 오염 방지, DL-38). · 표시 N/N건(상위)</div>
+
+
+      <!-- ══════════════════════════ #synonyms ══════════════════════════ -->
+      <div class="sec-anchor" id="synonyms">
+        <span class="hash">#synonyms</span>
+        <h1>같은 말·동의어 관리</h1>
+        <p class="sub">같은 뜻·비슷한 말을 묶어, 어떤 표현으로 검색해도 같은 결과가 나오게 합니다 — 예: "와이프 = 아내"</p>
+      </div>
+
+      <div class="live-note">DB 실시간 조회 화면(<code>/api/admin?table=search_synonyms</code>). 표 구조와 안내문(<code>note</code>)만 원문 그대로 보존.</div>
+      <div class="stats"><div class="stat pri"><div class="n">(LIVE)</div><div class="l">총 항목 (실시간)</div></div>
+        <div class="stat"><div class="n">(LIVE)</div><div class="l">표시</div></div>
+        <div class="stat ok"><div class="n">LIVE</div><div class="l">DB 직결</div></div>
+        <div class="stat"><div class="n" style="font-size:15px;word-break:break-all">search_synonyms</div><div class="l">테이블</div></div></div>
+      <div class="card"><div class="card-head"><h2>search_synonyms</h2><input class="search" placeholder="검색 후 Enter" disabled></div>
+        <table class="tbl"><thead><tr><th>대표어</th><th>변형</th><th>출처</th></tr></thead>
+        <tbody><tr><td colspan="3" class="empty">(DB 실시간 행 — 원본 화면에서 조회)</td></tr></tbody></table></div>
+      <div class="note">질의 정규화·의도 수렴(와이프→아내). 검색기 `api/search`가 직접 참조. · 표시 N/N건(상위)</div>
+
+
+      <!-- ══════════════════════════ #decomp ══════════════════════════ -->
+      <div class="sec-anchor" id="decomp">
+        <span class="hash">#decomp</span>
+        <h1>사용자 검색 기록</h1>
+        <p class="sub">사용자가 실제로 검색한 질문 — 무엇을 찾는지·무엇을 보강할지의 출발점</p>
+      </div>
+
+      <div class="live-note">DB 실시간 조회 화면(<code>/api/admin?table=query_decomposition_cache</code>). 원본 진입 시 기본 화면(해시 없을 때 <code>decomp</code>)입니다.</div>
+      <div class="card"><div class="card-head"><h2>query_decomposition_cache</h2><input class="search" placeholder="검색 후 Enter" disabled></div>
+        <table class="tbl"><thead><tr><th>질의</th><th>정규화 키</th><th>source</th><th>일시</th></tr></thead>
+        <tbody><tr><td colspan="4" class="empty">(DB 실시간 행 — 원본 화면에서 조회)</td></tr></tbody></table></div>
+      <div class="note">분해 결과 캐시 — 같은 질의 결정성(명제 6). LLM 변동 제거. · 표시 N/N건(상위)</div>
+
+
+      <!-- ══════════════════════════ #misslog ══════════════════════════ -->
+      <div class="sec-anchor" id="misslog">
+        <span class="hash">#misslog</span>
+        <h1>결과 없던 검색어</h1>
+        <p class="sub">결과를 못 준 검색어 모음 — 무엇을 보강해야 할지 여기서 보입니다</p>
+      </div>
+
+      <div class="live-note">DB 실시간 조회 화면(<code>/api/admin?table=search_miss_log</code>).</div>
+      <div class="card"><div class="card-head"><h2>search_miss_log</h2><input class="search" placeholder="검색 후 Enter" disabled></div>
+        <table class="tbl"><thead><tr><th>질의</th><th>mode</th><th>reason</th><th>일시</th></tr></thead>
+        <tbody><tr><td colspan="4" class="empty">(DB 실시간 행 — 원본 화면에서 조회)</td></tr></tbody></table></div>
+      <div class="note">검색 실패/모호 로그. <b>파이프라인 ①(수집)의 원천</b> — "X와 비슷한" 충돌 후보가 여기서 나옵니다. · 표시 N/N건(상위)</div>
+
+
+      <!-- ══════════════════════════ #queue ══════════════════════════ -->
+      <div class="sec-anchor" id="queue">
+        <span class="hash">#queue</span>
+        <h1>모호성 의심 알림</h1>
+        <p class="sub">결과 없음·결과 흔들림이 반복된 검색어를 시스템이 사후에 모아 알립니다 — 판정 강요 아님, 검토 후 필요하면 매핑에 반영</p>
+      </div>
+
+    <div class="note" style="margin:0 0 16px;background:#fdf3e3;border:1px solid #f3d9a8;color:#8a6d2b;padding:12px 16px;border-radius:8px">
+      ⚠️ 이 목록은 시스템이 <b>미리 아는 게 아닙니다.</b> 검색 결과가 없거나 흔들린 검색어를 <b>사후에 모아</b> 알리는 것입니다. <b>판정을 강요하지 않습니다</b> — 살펴보고 필요할 때만 '검색어 매핑'에 반영하세요.</div>
+    <div class="stats"><div class="stat warn"><div class="n">3</div><div class="l">의심 알림</div></div><div class="stat"><div class="n">172</div><div class="l">감지 원천(결과없음 로그)</div></div><div class="stat ok"><div class="n">0</div><div class="l">오늘 검토함</div></div><div class="stat"><div class="n">사후</div><div class="l">감지 방식</div></div></div>
+    <div class="card"><div class="card-head"><h2>모호성 의심 알림</h2><span class="sub">결과 없음·흔들림에서 사후 감지 · 검토 권장(필수 아님)</span></div><div>
+    <div class="q-row">
+    <div class="q-top"><span class="q-term">채식주의자</span><span class="q-hits">감지 142회</span><span class="q-flag">의심</span></div>
+    <div class="cand" style="margin-bottom:10px;border-style:dashed"><div class="meta"><b>왜 떴나:</b> 「한강 「채식주의자」」(책)인지 ‘채식주의(개념)’(개념)인지 갈려 결과가 흔들림 — 같은 검색어가 다른 결과를 냄</div></div>
+    <div class="q-actions"><button class="btn">✓ 검토함</button><button class="btn ghost">매핑으로 이동</button><button class="btn ghost">알림 끄기</button></div></div>
+    <div class="q-row">
+    <div class="q-top"><span class="q-term">선물</span><span class="q-hits">감지 88회</span><span class="q-flag">의심</span></div>
+    <div class="cand" style="margin-bottom:10px;border-style:dashed"><div class="meta"><b>왜 떴나:</b> 「(단일 책 없음)」(책)인지 ‘중의어 분기’(개념)인지 갈려 결과가 흔들림 — 같은 검색어가 다른 결과를 냄</div></div>
+    <div class="q-actions"><button class="btn">✓ 검토함</button><button class="btn ghost">매핑으로 이동</button><button class="btn ghost">알림 끄기</button></div></div>
+    <div class="q-row">
+    <div class="q-top"><span class="q-term">데미안</span><span class="q-hits">감지 57회</span><span class="q-flag">의심</span></div>
+    <div class="cand" style="margin-bottom:10px;border-style:dashed"><div class="meta"><b>왜 떴나:</b> 「데미안(헤세)」(책)인지 ‘(개념 약함)’(개념)인지 갈려 결과가 흔들림 — 같은 검색어가 다른 결과를 냄</div></div>
+    <div class="q-actions"><button class="btn">✓ 검토함</button><button class="btn ghost">매핑으로 이동</button><button class="btn ghost">알림 끄기</button></div></div>
+    </div></div>
+    <div class="live-note">※ 원본 코드에서 이 화면의 <code>QUEUE</code> 3건은 <b>목업(mockup) 데이터</b>로 명시돼 있습니다(주석: <code>/* 검수 큐 (목업) */</code>). 위 3건의 term·hits·book·concept·reco 값은 원문 그대로입니다. 원본 데이터에는 각 항목에 <code>reco</code>(권고) 필드도 있으나 화면에는 렌더되지 않습니다 — 원문값: 채식주의자 = "책 우선 — 정확제목+유명저자(한강)", 선물 = "개념 우선 — 단서 분기", 데미안 = "책 우선".</div>
+
+
+      <!-- ══════════════════════════ #disambig ══════════════════════════ -->
+      <div class="sec-anchor" id="disambig">
+        <span class="hash">#disambig</span>
+        <h1>확정된 뜻 목록</h1>
+        <p class="sub">판정이 끝난 검색어의 뜻 — 검색기가 분해 전 이걸 조회해 라우팅합니다(LIVE)</p>
+      </div>
+
+      <div class="live-note">DB 실시간 조회 화면(<code>/api/admin?table=term_disambiguation</code>).</div>
+      <div class="stats"><div class="stat pri"><div class="n">(LIVE)</div><div class="l">확정된 뜻 (실시간)</div></div>
+        <div class="stat ok"><div class="n">LIVE</div><div class="l">검색기 직결</div></div>
+        <div class="stat"><div class="n">(LIVE)</div><div class="l">📖 책으로 확정</div></div>
+        <div class="stat"><div class="n">(LIVE)</div><div class="l">💡 개념으로 확정</div></div></div>
+      <div class="card"><div class="card-head"><h2>의미 해소 색인</h2><span class="sub">검색기가 분해 전 조회 — 작품명이면 그 주제로, 개념이면 개념으로 라우팅</span></div>
+        <table class="tbl"><thead><tr><th>표현</th><th>기본 의미</th><th>seed ISBN / 주제어</th><th>신뢰</th><th>상태</th></tr></thead><tbody>
+        <tr><td colspan="5" class="empty">아직 확정된 뜻이 없습니다</td></tr></tbody></table></div>
+      <div class="note">실제 동작 예: <b>'채식주의자'→문학 연구</b>(한강 소설), <b>'채식주의'→영양학</b>(개념). 색인 한 줄로 책·논문 분해가 동시에 바뀝니다.</div>
+
+
+      <!-- ══════════════════════════ #paperlog ══════════════════════════ -->
+      <div class="sec-anchor" id="paperlog">
+        <span class="hash">#paperlog</span>
+        <h1>논문 검색 기록</h1>
+        <p class="sub">논문 검색 결과 저장(내부)</p>
+      </div>
+
+      <div class="live-note">DB 실시간 조회 화면(<code>/api/admin?table=paper_results</code>).</div>
+      <div class="card"><div class="card-head"><h2>paper_results</h2><input class="search" placeholder="검색 후 Enter" disabled></div>
+        <table class="tbl"><thead><tr><th>질의</th><th>source</th><th>일시</th></tr></thead>
+        <tbody><tr><td colspan="3" class="empty">(DB 실시간 행 — 원본 화면에서 조회)</td></tr></tbody></table></div>
+      <div class="note">논문 검색 결과 영구 저장(통합검색·상세 재사용). · 표시 N/N건(상위)</div>
+
+
+      <!-- ══════════════════════════ #monitor (사이드바 미노출) ══════════════════════════ -->
+      <div class="sec-anchor" id="monitor">
+        <span class="hash">#monitor</span>
+        <h1>처리 현황 <span class="tag warn">준비중</span></h1>
+        <p class="sub">검색어가 수집→판정→검색 반영되기까지 진행 상황</p>
+      </div>
+
+      <div class="live-note">※ 이 화면은 원본 <code>PAGES</code>에 정의되어 있으나 사이드바에는 링크가 없습니다(해시 <code>#monitor</code>로만 접근). 정적 목업 수치입니다.</div>
+      <div class="stats"><div class="stat pri"><div class="n">172</div><div class="l">① 수집(미스로그)</div></div><div class="stat warn"><div class="n">18</div><div class="l">② 충돌후보</div></div><div class="stat"><div class="n">3</div><div class="l">③ 검수대기</div></div><div class="stat ok"><div class="n">33</div><div class="l">④ 승격</div></div></div><div class="card"><div class="card-head"><h2>신뢰등급 분리 (명제 5)</h2></div><table class="tbl"><thead><tr><th>등급</th><th>출처</th><th>사용처</th></tr></thead><tbody><tr><td><span class="tag curated">curated</span></td><td>관리자 검수</td><td>분해 게이트(MUST·seed)</td></tr><tr><td><span class="tag auto">auto</span></td><td>자동 수집</td><td>검색 보조만(힌트 제외)</td></tr></tbody></table></div>
+
+
+      <div class="note" style="margin-top:40px;border-top:2px dashed var(--border);padding-top:20px">
+        원문 출처: <code>ptu_main/admin/index.html</code> (290줄) · 조회 API <code>fingerprint-worker/api/admin.js</code> ·
+        코드 단일 출처 <code>fingerprint-worker/api/search.js</code> · 보존일 2026-07-25
+      </div>
+
+    </div>
+  </main>
+</body>
+</html>
