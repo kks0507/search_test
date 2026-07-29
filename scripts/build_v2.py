@@ -168,10 +168,16 @@ def precond_lines(spec):
 
 
 PAGE_BODY = 70014      # 84 188 − 위아래 여백 4 252×2 − 머리말·꼬리말 2 835×2
-CHUNK_LIMIT = 68000    # 한 표가 이 높이를 넘으면 쪼갠다
+# 표 쪼개기는 기본 끄기. 표가 '부동 개체'였을 때 쪽 경계에서 잘리는 걸 막으려고 넣었는데,
+# '글자처럼 취급'으로 바꿔 근본 원인이 사라진 뒤로는 해만 된다.
+# 조각이 한 쪽 크기라 남은 공간에 못 들어가고 통째로 다음 쪽으로 점프 → 쪽마다 20~70% 공백.
+# 한글이 pageBreak=TABLE 로 행·셀 경계에서 알아서 나누게 두는 편이 공간 효율이 훨씬 낫다.
+CHUNK_LIMIT = None
 
 
 def split_tall_tables(children, limit=CHUNK_LIMIT):
+    if not limit:                                     # 기본 : 쪼개지 않는다
+        return list(children), []
     """한 쪽에 안 들어가는 표를 여러 표로 쪼갠다. 머리글 행은 조각마다 반복한다.
 
     쪽 사용 높이가 70 014 인데 3장 표 109 260, 6장 항목표 121 860~157 500 이라
@@ -266,15 +272,17 @@ def table_layout(root):
             n = parent.get(n)
         if {'header', 'footer', 'masterPage'} & set(chain):
             continue
-        if any(L(x) == 'pic' for x in tbl.iter()):
-            continue
         pos = tbl.find(qp('pos'))
         if pos is None:
             continue
+        # 그림 든 표도 본문 흐름에 넣는다. 부동 개체로 두면 53 280 짜리 강체가 되어
+        # 남은 공간에 못 들어가고 통째로 점프한다. 다만 그림이 잘리면 안 되므로
+        # 셀 경계까지만 나눈다(CELL) — 그림 행은 통째로, 설명 행은 이어서.
+        has_pic = any(L(x) == 'pic' for x in tbl.iter())
         before = (pos.get('treatAsChar'), tbl.get('pageBreak'))
         pos.set('treatAsChar', '1')
-        tbl.set('pageBreak', 'CELL')
-        if before != ('1', 'CELL'):
+        tbl.set('pageBreak', 'CELL' if has_pic else 'TABLE')
+        if before != (pos.get('treatAsChar'), tbl.get('pageBreak')):
             changed.append((i, before))
     return changed
 
@@ -433,7 +441,7 @@ def build(variant=False):
         print("  표 분할: %-22s %7d → %d 조각" % (lbl, h, n))
 
     chg = table_layout(root)
-    print("  표 배치 정리: 글자처럼 취급 + 셀 단위로 나눔 — %d 개 변경 %s"
+    print("  표 배치 정리: 글자처럼 취급 + 쪽 경계에서 나눔 — %d 개 변경 %s"
           % (len(chg), [c[0] for c in chg]))
 
     write_section(tree, secp, decl, roottag)

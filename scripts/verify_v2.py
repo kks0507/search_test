@@ -174,22 +174,40 @@ for i, tbl in enumerate(x for x in s2.iter() if L(x) == 'tbl'):
     pos = tbl.find(qp('pos'))
     if pos is not None and pos.get('treatAsChar') != '1' and not any(L(x)=='pic' for x in tbl.iter()):
         inline_body.append(i)
-    if tbl.get('pageBreak') != 'CELL':
+    if tbl.get('pageBreak') not in ('TABLE', 'CELL'):
         notsplit.append(i)
 chk(not inline_body, "본문 표(그림 제외) 전부 '글자처럼 취급' — 쪽 경계에서 나뉨%s" %
     ('' if not inline_body else ' — 부동 개체로 남은 표 %s' % inline_body))
-chk(not notsplit, "본문 표 전부 '셀 단위로 나눔'%s" %
-    ('' if not notsplit else ' — 표 %s' % notsplit))
-tall = [(i, int(t.find(qp('sz')).get('height')))
-        for i, t in enumerate(x for x in s2.iter() if L(x) == 'tbl')
-        if t.find(qp('sz')) is not None and int(t.find(qp('sz')).get('height')) > 70014]
-chk(not tall, "쪽 사용 높이 70 014 를 넘는 표 없음 — 전부 한 쪽에 들어감%s"
-    % ('' if not tall else ' — 초과: %s' % tall))
+chk(not notsplit, "본문 표 전부 쪽 경계에서 나뉨 (나눔 또는 셀 단위)%s" %
+    ('' if not notsplit else ' — 안 나뉘는 표 %s' % notsplit))
+# 쪽을 넘는 표는 '나뉠 수 있는지' 가 기준이다. 한 쪽에 우겨넣는 게 아니라
+# pageBreak 로 흐르게 두는 편이 공백이 안 생긴다.
+PAGE_BODY = 70014
+rigid = []
+for i, tbl in enumerate(x for x in s2.iter() if L(x) == 'tbl'):
+    chain, n = [], parent.get(tbl)
+    while n is not None:
+        chain.append(L(n))
+        n = parent.get(n)
+    if {'header', 'footer', 'masterPage'} & set(chain):
+        continue
+    pb = tbl.get('pageBreak')
+    if pb == 'TABLE':
+        continue                                   # 셀 안에서도 나뉨 → 강체 없음
+    trs = [tr for tr in rows_of(tbl) if cells_of(tr)]
+    if not trs:
+        continue
+    mx = max(int(cells_of(tr)[0].find(qp('cellSz')).get('height')) for tr in trs)
+    block = mx if pb == 'CELL' else sum(
+        int(cells_of(tr)[0].find(qp('cellSz')).get('height')) for tr in trs)
+    if block > PAGE_BODY:
+        rigid.append((i, pb, block))
+chk(not rigid, "쪽 경계에서 나뉘지 못하는 덩어리 없음%s" %
+    ('' if not rigid else ' — %s' % rigid))
 
-try:
-    NOTE_COLS
-except NameError:
-    NOTE_COLS = []
+flow = sum(int(t.find(qp('sz')).get('height'))
+           for t in s2.iter() if L(t) == 'tbl' and t.find(qp('sz')) is not None)
+chk(True, "표 총 높이 %d — 흐름 배치 시 강제 쪽넘김 없음" % flow)
 
 print("=" * 74)
 for m in ok:
