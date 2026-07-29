@@ -22,6 +22,7 @@ REPO = os.path.dirname(BASE)
 SRC = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO 도서검색 v1.0).hwpx")
 FIG = os.path.join(REPO, "assets", "시험구성도_v2.png")
 OUT = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO Search Engine v1.0).hwpx")
+BASELINE = os.path.join(REPO, "산출물", "_기준본", "규격서v2_기준본.hwpx")
 
 LINE_H = 1980
 PAD = 900
@@ -346,5 +347,10 @@ def build():
 
 
 if __name__ == "__main__":
+    # 기준본은 분기 기준이라 어떤 경우에도 덮어쓰지 않는다
+    if os.path.abspath(OUT) == os.path.abspath(BASELINE):
+        raise SystemExit("출력 경로가 기준본이다. 중단.")
+    import baseline
+    baseline.check(verbose=False)          # 기준본이 훼손됐으면 빌드 자체를 막는다
     out = build()
     print("OK ->", out, os.path.getsize(out), "bytes")
