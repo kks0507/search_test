@@ -104,29 +104,44 @@ base, cur = count_over(s1), count_over(s2)
 chk(cur <= base, "셀 넘침 v1 기준선 대비 증가 없음 (v1 %d · v2 %d — 말미표 추정 오차)"
     % (base, cur))
 
-# ── ③ 내용 ───────────────────────────────────────────────────────
-items = []
+# ── ③ 내용 : 표가 조각나 있으므로 문서 순서대로 항목을 재조립한다 ────
+seq = []
 for tbl in s2.iter():
     if L(tbl) != 'tbl':
         continue
-    labels = [cell_text(cells_of(t)[0]).strip() for t in rows_of(tbl) if cells_of(t)]
-    if len(labels) > 2 and labels[0] == '구분' and labels[1].replace(' ', '') == '시험항목명':
-        items.append((tbl, labels[1:]))
-chk(len(items) == 5, "시험항목 %d 개 (기대 5)" % len(items))
+    rows = [(cell_text(cells_of(t)[0]).strip(), cells_of(t))
+            for t in rows_of(tbl) if cells_of(t)]
+    if rows and rows[0][0] == '구분':
+        seq.append(rows[1:])
+
+items, cur = [], None
+for rows in seq:
+    labels = [r[0].replace(' ', '') for r in rows]
+    if '시험항목명' in labels:
+        cur = []
+    if cur is None:
+        continue
+    cur.extend(rows)
+    if '시험결과표기내용' in labels:
+        items.append(cur)
+        cur = None
+
+chk(len(items) == 5, "시험항목 %d 개 (기대 5 — 조각난 표를 재조립해 셈)" % len(items))
 V1ROWS = ['시험항목명', '시험기준', '시험구성', '시험도구', '사전조건',
           '시험데이터', '시험방법', '예상결과', '시험결과 표기 내용']
-for i, (_, labels) in enumerate(items, 1):
-    chk([x.replace(' ', '') for x in labels] == [x.replace(' ', '') for x in V1ROWS],
-        "항목 %d 행 구성이 v1 9행 그대로" % i)
+want = [x.replace(' ', '') for x in V1ROWS]
+for i, rows in enumerate(items, 1):
+    got = [r[0].replace(' ', '') for r in rows]
+    chk(got == want, "항목 %d 행 구성이 v1 9행 그대로 (조각 합산)%s"
+        % (i, '' if got == want else ' — %s' % got))
 
 chk('항목 수' in alltext and '5 건' in alltext, "표지 항목 수 = 5 건")
 chk('BIBLO Search Engine v1.0' in alltext and 'BIBLO 도서검색' not in alltext, "제품명 교체 완료")
 chk(alltext.count('M17') == 1 and alltext.count('M01') == 1, "3장 17 개 구성요소 반영")
 EXPECT_N = {1: 14, 2: 15, 3: 5, 4: 4, 5: 7}
-for i, (tbl, _) in enumerate(items, 1):
-    for tr in rows_of(tbl):
-        tcs = cells_of(tr)
-        if tcs and cell_text(tcs[0]).strip() == '시험데이터':
+for i, rows in enumerate(items, 1):
+    for lbl, tcs in rows:
+        if lbl == '시험데이터':
             n = len([x for x in cell_text(tcs[1]).split('\n')
                      if re.match(r'\s*\d+(-\d+)?\.', x)])
             chk(n == EXPECT_N[i], "항목 %d 시험데이터 %d 건 (기대 %d)" % (i, n, EXPECT_N[i]))
@@ -135,6 +150,32 @@ chk('type="MEMO"' not in raw2, "심사 메모 없음")
 commas = re.findall(r'\d{1,3}(?:,\d{3})+', alltext)
 chk(not commas, "천 단위 쉼표 없음%s" % ('' if not commas else ' — %s' % set(commas)))
 chk(z2.testzip() is None, "zip 무결")
+
+
+# ── 표 배치 : 쪽 경계에서 나뉘는가 ────────────────────────────────
+parent = {c: p for p in s2.iter() for c in p}
+inline_body, notsplit = [], []
+for i, tbl in enumerate(x for x in s2.iter() if L(x) == 'tbl'):
+    chain, n = [], parent.get(tbl)
+    while n is not None:
+        chain.append(L(n))
+        n = parent.get(n)
+    if {'header', 'footer', 'masterPage'} & set(chain):
+        continue                                  # 머리말 표는 인라인이 정상
+    pos = tbl.find(qp('pos'))
+    if pos is not None and pos.get('treatAsChar') != '1' and not any(L(x)=='pic' for x in tbl.iter()):
+        inline_body.append(i)
+    if tbl.get('pageBreak') != 'CELL':
+        notsplit.append(i)
+chk(not inline_body, "본문 표(그림 제외) 전부 '글자처럼 취급' — 쪽 경계에서 나뉨%s" %
+    ('' if not inline_body else ' — 부동 개체로 남은 표 %s' % inline_body))
+chk(not notsplit, "본문 표 전부 '셀 단위로 나눔'%s" %
+    ('' if not notsplit else ' — 표 %s' % notsplit))
+tall = [(i, int(t.find(qp('sz')).get('height')))
+        for i, t in enumerate(x for x in s2.iter() if L(x) == 'tbl')
+        if t.find(qp('sz')) is not None and int(t.find(qp('sz')).get('height')) > 70014]
+chk(not tall, "쪽 사용 높이 70 014 를 넘는 표 없음 — 전부 한 쪽에 들어감%s"
+    % ('' if not tall else ' — 초과: %s' % tall))
 
 print("=" * 74)
 for m in ok:

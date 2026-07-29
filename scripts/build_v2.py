@@ -124,6 +124,104 @@ def precond_lines(spec):
     return list(C.NET_LINES) + cond
 
 
+PAGE_BODY = 70014      # 84 188 − 위아래 여백 4 252×2 − 머리말·꼬리말 2 835×2
+CHUNK_LIMIT = 68000    # 한 표가 이 높이를 넘으면 쪼갠다
+
+
+def split_tall_tables(children, limit=CHUNK_LIMIT):
+    """한 쪽에 안 들어가는 표를 여러 표로 쪼갠다. 머리글 행은 조각마다 반복한다.
+
+    쪽 사용 높이가 70 014 인데 3장 표 109 260, 6장 항목표 121 860~157 500 이라
+    쪽 경계에 걸린다. 표를 쪼개 두면 한글이 표를 나누지 못해도 조각째로 다음 쪽에
+    넘어갈 뿐 내용이 잘려 사라지지 않는다.
+
+    가장 큰 단일 행이 54 360 이라 모든 행이 한 쪽에 들어간다 — 쪼개기가 성립한다.
+    """
+    out, log = [], []
+    for node in children:
+        tbls = [t for t in node.iter() if L(t) == 'tbl']
+        sz = tbls[0].find(qp('sz')) if tbls else None
+        if not tbls or sz is None or any(L(x) == 'pic' for x in tbls[0].iter()):
+            out.append(node)
+            continue
+        h = int(sz.get('height'))
+        if h <= limit:
+            out.append(node)
+            continue
+
+        tbl = tbls[0]
+        trs = rows_of(tbl)
+        header, last = trs[0], trs[-1]
+        hh = int(cells_of(header)[0].find(qp('cellSz')).get('height'))
+
+        chunks, cur, acc = [], [], hh
+        for tr in trs[1:]:
+            rh = int(cells_of(tr)[0].find(qp('cellSz')).get('height'))
+            if cur and acc + rh > limit:
+                chunks.append(cur)
+                cur, acc = [], hh
+            cur.append(tr)
+            acc += rh
+        if cur:
+            chunks.append(cur)
+
+        label = cell_text(cells_of(trs[1])[1])[:20].replace('\n', ' ') if len(trs) > 1 else ''
+        for chunk in chunks:
+            p = copy.deepcopy(node)
+            reid(p)
+            t = find_tbls(p)[0]
+            for tr in list(rows_of(t)):
+                t.remove(tr)
+            t.append(copy.deepcopy(header))
+            for tr in chunk:
+                t.append(copy.deepcopy(tr))
+            t.set('rowCnt', str(len(chunk) + 1))
+            for tc, ref in zip(cells_of(rows_of(t)[-1]), cells_of(last)):   # 아래 테두리
+                b = ref.get('borderFillIDRef')
+                if b is not None:
+                    tc.set('borderFillIDRef', b)
+            fit(t)
+            out.append(p)
+        log.append((h, len(chunks), label))
+    return out, log
+
+
+def table_layout(root):
+    """본문 표: 글자처럼 취급 ON + 쪽 경계에서 '셀 단위로 나눔'.
+
+    쪽 사용 높이는 70 014 (84 188 − 위아래 여백 4 252×2 − 머리말·꼬리말 2 835×2).
+    v1 의 최대 표는 68 961 이라 **한 번도 쪽을 넘은 적이 없다** — v1 설정은 검증된 바가 없다.
+    v2 는 3장 109 260, 6장 항목표 121 860~157 500 이라 반드시 나뉘어야 한다.
+
+    글자처럼 취급을 해제(부동 개체)하면 표가 본문 흐름에서 빠져 **쪽 경계에서 잘리고
+    남은 행이 사라진다** (2026-07-29 실측 확인). 부동 개체는 통째로 배치되기 때문이다.
+    한 쪽을 넘는 표의 유일한 실제 사례인 KGcT 시험의뢰서 양식(70 917)도 글자처럼 취급이다.
+
+    제외 : 머리말/꼬리말 안의 표(쪽마다 반복되므로 별도 규칙)
+           그림이 든 표(1.1 시험구성도 — 43 380 으로 한 쪽에 들어감, v1 설정 유지)
+    """
+    parent = {c: p for p in root.iter() for c in p}
+    changed = []
+    for i, tbl in enumerate(x for x in root.iter() if L(x) == 'tbl'):
+        chain, n = [], parent.get(tbl)
+        while n is not None:
+            chain.append(L(n))
+            n = parent.get(n)
+        if {'header', 'footer', 'masterPage'} & set(chain):
+            continue
+        if any(L(x) == 'pic' for x in tbl.iter()):
+            continue
+        pos = tbl.find(qp('pos'))
+        if pos is None:
+            continue
+        before = (pos.get('treatAsChar'), tbl.get('pageBreak'))
+        pos.set('treatAsChar', '1')
+        tbl.set('pageBreak', 'CELL')
+        if before != ('1', 'CELL'):
+            changed.append((i, before))
+    return changed
+
+
 # ═══════════════════════════════════════════════ 빌드
 def build():
     work = os.path.join(BASE, "w_v2")
@@ -227,6 +325,18 @@ def build():
         root.remove(x)
     for x in new:
         root.append(x)
+
+    kids_, log = split_tall_tables(list(root))
+    for x in list(root):
+        root.remove(x)
+    for x in kids_:
+        root.append(x)
+    for h, n, lbl in log:
+        print("  표 분할: %-22s %7d → %d 조각" % (lbl, h, n))
+
+    chg = table_layout(root)
+    print("  표 배치 정리: 글자처럼 취급 + 셀 단위로 나눔 — %d 개 변경 %s"
+          % (len(chg), [c[0] for c in chg]))
 
     write_section(tree, secp, decl, roottag)
     reset_caret(work)
