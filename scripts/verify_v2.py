@@ -8,7 +8,7 @@ from hwpxlib import L, qp, kids, rows_of, cells_of, cell_text, find_tbls  # noqa
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V1 = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO 도서검색 v1.0).hwpx")
-V2 = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO Search Engine v1.0).hwpx")
+V2 = os.path.join(REPO, "산출물", "[텐소프트웍스] 의뢰자 제시 기준 규격서_0804_평면.hwpx")
 if len(sys.argv) > 1:                      # 확장본 등 다른 산출물도 검사할 수 있게
     V2 = sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(REPO, sys.argv[1])
 print("검사 대상:", os.path.basename(V2))
@@ -146,7 +146,17 @@ for i, rows in enumerate(items, 1):
 
 chk('항목 수' in alltext and '5 건' in alltext, "표지 항목 수 = 5 건")
 chk('BIBLO Search Engine v1.0' in alltext and 'BIBLO 도서검색' not in alltext, "제품명 교체 완료")
-chk(all(('M%02d' % k) in alltext for k in range(1, 18)), "3장 구성요소 M01~M17 전량 반영")
+# KGcT 지시(2026-08-04) : 17개 로직은 1개 구성요소의 기능일 뿐이므로 삭제.
+# 백엔드 단위 구성요소 3개만 남아야 한다.
+COMPS = ["BIBLO Search Frontend v1.0", "BIBLO Search API v1.0",
+         "BIBLO Search Ranking Functions v1.0"]
+chk(all(c in alltext for c in COMPS), "3장 구성요소 3개(Frontend·API·Ranking Functions) 기재")
+# alltext 는 셀 경계 없이 이어붙인 문자열이라 'RAM16 GB' → 'M16' 같은 오탐이 난다.
+# 앞뒤가 영숫자가 아닐 때만 모듈 ID 로 본다.
+mods = sorted(set(re.findall(r'(?<![0-9A-Za-z])(M0[1-9]|M1[0-7])(?![0-9])', alltext)))
+chk(not mods, "내부 모듈(M01~M17) 문서에서 제외%s" % ('' if not mods else ' — 잔존: %s' % mods))
+chk('제품 기능 범위' not in alltext and '시험대상과 제외대상' not in alltext,
+    "시험하지 않은 기능 나열 없음 (KOLAS 원칙 — GS인증 아님)")
 EXPECT_N = {1: 14, 2: 15, 3: 5, 4: 4, 5: 7}
 for i, rows in enumerate(items, 1):
     for lbl, tcs in rows:

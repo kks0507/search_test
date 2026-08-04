@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" font-family="Apple SD Gothic Neo, Pretendard, Malgun Gothic, sans-serif">
+  <defs>
+    <marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2f5fd0"/>
+    </marker>
+    <marker id="ah2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#6b7285"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="820" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="40" y="50" font-size="27" font-weight="700" fill="#161a24">시험구성 1 — BIBLO Search Engine v1.0 시험 구성도</text>
+  <text x="40" y="80" font-size="15" fill="#5a6172">시험대상 소프트웨어 구성요소(★, 실선)와 외부 IT 실체(점선)를 구분 표시 · 구성요소 간 및 외부 IT 실체와의 통신방식 포함</text>
+
+  <!-- legend -->
+  <rect x="1000" y="26" width="400" height="86" rx="10" fill="#fafbfe" stroke="#dde1ec"/>
+  <rect x="1018" y="44" width="26" height="18" rx="4" fill="#eef3ff" stroke="#2f5fd0" stroke-width="2.4"/>
+  <text x="1054" y="58" font-size="14" fill="#2b3040">★ 시험대상 소프트웨어 구성요소</text>
+  <rect x="1018" y="76" width="26" height="18" rx="4" fill="#ffffff" stroke="#8a90a2" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="1054" y="90" font-size="14" fill="#2b3040">외부 IT 실체 (시험대상 아님)</text>
+
+  <!-- A: 시험용 PC -->
+  <rect x="40" y="250" width="262" height="214" rx="12" fill="#ffffff" stroke="#8a90a2" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <text x="171" y="284" font-size="17" font-weight="700" fill="#161a24" text-anchor="middle">시험용 PC</text>
+  <line x1="64" y1="298" x2="278" y2="298" stroke="#e4e7f0"/>
+  <text x="64" y="325" font-size="14" fill="#3c4256">· 의뢰기관 제공 (노트북)</text>
+  <text x="64" y="350" font-size="14" fill="#3c4256">· macOS</text>
+  <text x="64" y="375" font-size="14" fill="#3c4256">· Chrome 브라우저</text>
+  <text x="64" y="400" font-size="14" fill="#3c4256">· Chrome 개발자도구</text>
+  <text x="64" y="425" font-size="13.5" fill="#6b7285">  (Network 탭 — 반환시간 측정)</text>
+  <text x="64" y="449" font-size="13.5" fill="#6b7285">· 제품 구성요소 미설치</text>
+
+  <!-- arrow A -> B -->
+  <line x1="302" y1="357" x2="424" y2="357" stroke="#2f5fd0" stroke-width="2.2" marker-end="url(#ah)"/>
+  <text x="363" y="343" font-size="13" fill="#2f5fd0" text-anchor="middle" font-weight="600">HTTPS (TCP/IP)</text>
+  <text x="363" y="378" font-size="12.5" fill="#6b7285" text-anchor="middle">공중 인터넷망</text>
+
+  <!-- B: EC2 -->
+  <rect x="430" y="176" width="420" height="404" rx="12" fill="#ffffff" stroke="#8a90a2" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <text x="640" y="206" font-size="16.5" font-weight="700" fill="#161a24" text-anchor="middle">EC2 인스턴스 (3.38.233.135)</text>
+  <text x="640" y="228" font-size="13" fill="#6b7285" text-anchor="middle">단일 서버 · Linux</text>
+
+  <rect x="454" y="244" width="372" height="60" rx="8" fill="#f6f7fb" stroke="#a8aebf" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="640" y="268" font-size="14.5" font-weight="600" fill="#2b3040" text-anchor="middle">nginx</text>
+  <text x="640" y="290" font-size="12.5" fill="#6b7285" text-anchor="middle">정적 파일 서빙 · /api 리버스 프록시</text>
+
+  <line x1="640" y1="304" x2="640" y2="322" stroke="#6b7285" stroke-width="1.6" marker-end="url(#ah2)"/>
+
+  <rect x="454" y="324" width="372" height="98" rx="8" fill="#eef3ff" stroke="#2f5fd0" stroke-width="2.4"/>
+  <text x="640" y="352" font-size="15.5" font-weight="700" fill="#1a3a8f" text-anchor="middle">★ BIBLO Search Frontend v1.0</text>
+  <text x="640" y="376" font-size="12.5" fill="#3c4256" text-anchor="middle">home.html · browse.html (SPA, doSearch)</text>
+  <text x="640" y="398" font-size="12.5" fill="#3c4256" text-anchor="middle">search-client.js (키워드 → 의미 2단 표시)</text>
+  <text x="640" y="416" font-size="12" fill="#6b7285" text-anchor="middle">nginx 정적 배포</text>
+
+  <line x1="640" y1="422" x2="640" y2="444" stroke="#2f5fd0" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="654" y="440" font-size="11.5" fill="#2f5fd0">HTTP (localhost)</text>
+
+  <rect x="454" y="446" width="372" height="110" rx="8" fill="#eef3ff" stroke="#2f5fd0" stroke-width="2.4"/>
+  <text x="640" y="474" font-size="15.5" font-weight="700" fill="#1a3a8f" text-anchor="middle">★ BIBLO Search API v1.0</text>
+  <text x="640" y="498" font-size="12.5" fill="#3c4256" text-anchor="middle">fingerprint-worker / api/search.js</text>
+  <text x="640" y="520" font-size="12.5" fill="#3c4256" text-anchor="middle">Node.js · 포트 3000 · systemd</text>
+  <text x="640" y="542" font-size="12" fill="#6b7285" text-anchor="middle">라우팅 · 분해 · RRF 융합 · 리랭크</text>
+
+  <!-- bus -->
+  <line x1="850" y1="440" x2="898" y2="440" stroke="#2f5fd0" stroke-width="2.2"/>
+  <line x1="898" y1="286" x2="898" y2="548" stroke="#2f5fd0" stroke-width="2.2"/>
+  <line x1="898" y1="286" x2="952" y2="286" stroke="#2f5fd0" stroke-width="2.2" marker-end="url(#ah)"/>
+  <line x1="898" y1="456" x2="952" y2="456" stroke="#2f5fd0" stroke-width="2.2" marker-end="url(#ah)"/>
+  <line x1="898" y1="548" x2="952" y2="548" stroke="#2f5fd0" stroke-width="2.2" marker-end="url(#ah)"/>
+  <text x="925" y="410" font-size="12.5" fill="#2f5fd0" text-anchor="middle" font-weight="600">HTTPS</text>
+  <text x="925" y="426" font-size="12.5" fill="#2f5fd0" text-anchor="middle" font-weight="600">(TCP/IP)</text>
+
+  <!-- C1: Supabase -->
+  <rect x="958" y="176" width="442" height="214" rx="12" fill="#ffffff" stroke="#8a90a2" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <text x="1179" y="206" font-size="16.5" font-weight="700" fill="#161a24" text-anchor="middle">Supabase PostgreSQL (서울 리전)</text>
+  <text x="1179" y="228" font-size="12.5" fill="#6b7285" text-anchor="middle">도서 · 지문 · 임베딩 · 사전 저장소</text>
+  <rect x="982" y="244" width="394" height="126" rx="8" fill="#eef3ff" stroke="#2f5fd0" stroke-width="2.4"/>
+  <text x="1179" y="272" font-size="15" font-weight="700" fill="#1a3a8f" text-anchor="middle">★ BIBLO Search Ranking Functions v1.0</text>
+  <text x="1179" y="296" font-size="12.5" fill="#3c4256" text-anchor="middle">search_books_by_decomposition_v2 (PL/pgSQL)</text>
+  <text x="1179" y="318" font-size="12.5" fill="#3c4256" text-anchor="middle">search_semantic_global · search_books_lite</text>
+  <text x="1179" y="340" font-size="12.5" fill="#3c4256" text-anchor="middle">rerank_pollution · find_related</text>
+  <text x="1179" y="360" font-size="12" fill="#6b7285" text-anchor="middle">GIN · HNSW 인덱스 기반 후보 회수 및 채점</text>
+
+  <!-- C2: Gemini -->
+  <rect x="958" y="420" width="442" height="72" rx="12" fill="#ffffff" stroke="#8a90a2" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <text x="1179" y="450" font-size="15.5" font-weight="700" fill="#161a24" text-anchor="middle">Google Gemini API (gemini-2.5-flash)</text>
+  <text x="1179" y="474" font-size="12.5" fill="#6b7285" text-anchor="middle">질의 분해 전용 — 답변 생성 용도 아님</text>
+
+  <!-- C3: Voyage -->
+  <rect x="958" y="512" width="442" height="72" rx="12" fill="#ffffff" stroke="#8a90a2" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <text x="1179" y="542" font-size="15.5" font-weight="700" fill="#161a24" text-anchor="middle">Voyage AI API (voyage-3)</text>
+  <text x="1179" y="566" font-size="12.5" fill="#6b7285" text-anchor="middle">질의 임베딩 생성 · 1024 차원</text>
+
+  <!-- footer notes -->
+  <line x1="40" y1="628" x2="1400" y2="628" stroke="#e4e7f0" stroke-width="1.4"/>
+  <text x="40" y="660" font-size="15" font-weight="700" fill="#161a24">통신 방식 요약</text>
+  <text x="40" y="690" font-size="13.5" fill="#3c4256">① 시험용 PC ↔ EC2 (BIBLO Search Frontend / Search API) : HTTPS, TCP/IP, 공중 인터넷망</text>
+  <text x="40" y="714" font-size="13.5" fill="#3c4256">② BIBLO Search Frontend ↔ BIBLO Search API : HTTP over TCP/IP (EC2 내부, nginx /api 리버스 프록시 경유)</text>
+  <text x="40" y="738" font-size="13.5" fill="#3c4256">③ BIBLO Search API ↔ Supabase PostgreSQL (★ Search Ranking Functions) : HTTPS, TCP/IP, 공중 인터넷망 (RPC 호출)</text>
+  <text x="40" y="762" font-size="13.5" fill="#3c4256">④ BIBLO Search API ↔ Gemini API / Voyage AI API : HTTPS, TCP/IP, 공중 인터넷망</text>
+  <text x="40" y="792" font-size="12.5" fill="#6b7285">※ 시험용 PC에는 시험대상 소프트웨어의 구성요소가 설치되지 않으며, 웹 브라우저를 통해 EC2에 배포된 구성요소에 접속하여 시험을 수행한다.</text>
+</svg>

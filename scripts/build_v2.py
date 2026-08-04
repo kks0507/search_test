@@ -21,10 +21,10 @@ import content_ext as E
 BASE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(BASE)
 SRC = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO 도서검색 v1.0).hwpx")
-FIG = os.path.join(REPO, "assets", "시험구성도_v2.png")
-OUT = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO Search Engine v1.0).hwpx")
+FIG = os.path.join(REPO, "assets", "시험구성도_v3.png")   # KGcT 지시(08-04) : v1 형식 복귀
+OUT = os.path.join(REPO, "산출물", "[텐소프트웍스] 의뢰자 제시 기준 규격서_0804_평면.hwpx")
 BASELINE = os.path.join(REPO, "산출물", "_기준본", "규격서v2_기준본.hwpx")
-OUT_EXT = os.path.join(REPO, "산출물", "의뢰자 제시 기준_규격서(BIBLO Search Engine v1.0)_확장본.hwpx")
+OUT_EXT = os.path.join(REPO, "산출물", "_폐기_확장본.hwpx")
 
 LINE_H = 1980
 PAD = 900
@@ -457,6 +457,9 @@ if __name__ == "__main__":
         raise SystemExit("출력 경로가 기준본이다. 중단.")
     import baseline
     baseline.check(verbose=False)          # 기준본이 훼손됐으면 빌드 자체를 막는다
+    # --확장본 은 2026-08-04 KGcT 피드백으로 폐기 (시험 안 한 기능 기재 불가 — KOLAS 원칙)
     variant = "--확장본" in sys.argv or "--ext" in sys.argv
+    if variant:
+        raise SystemExit("확장본은 폐기됨 — 11_KGcT_2차피드백_대응전략.md §1-③ 참조")
     out = build(variant)
     print("OK ->", out, os.path.getsize(out), "bytes")
